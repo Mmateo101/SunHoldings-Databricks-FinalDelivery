@@ -174,8 +174,8 @@ WEEK_COLOUR = f'''
 
 PRIO_TEXT = 'SWITCH ( p, 1, "P1 · High", 2, "P2 · Medium", 3, "P3 · Low", BLANK () )'
 PRIO_COLOUR = f'SWITCH ( p, 1, "{RED}", 2, "{AMBER}", 3, "{SAND}", "{GREY}" )'
-LISTED = 'KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[priority] ) )'
-FLAGGED = 'KEEPFILTERS ( EmployeeWeek[priority] IN { 1, 2 } )'
+LISTED = 'KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[Priority number] ) )'
+FLAGGED = 'KEEPFILTERS ( EmployeeWeek[Priority number] IN { 1, 2 } )'
 UNUSUAL = f'KEEPFILTERS ( ManagerWeek[High signals] >= {UNUSUAL_MIN_SIGNALS} )'
 ALLSTORES = "ALL ( Store[location_id] )"
 
@@ -283,8 +283,8 @@ M('Sales', 'Restaurant discount rank (week)', f'''
         VAR s = {DSW}
         RETURN IF ( ISBLANK ( s ), BLANK (), RANKX ( FILTER ( {ALLSTORES}, NOT ISBLANK ( {DSW} ) ), {DSW}, s, DESC ) )''', '0', 'General · Restaurants')
 M('Sales', 'Restaurant bar colour', f'''
-        VAR id = SELECTEDVALUE ( Store[location_id] )
-        RETURN SWITCH ( TRUE (), id = [Focus restaurant id], "{DARK}", {DSW} > [Out-of-line threshold (week)], "{RED}", "{GREY}" )''', None, 'Formatting')
+        VAR sid = SELECTEDVALUE ( Store[location_id] )
+        RETURN SWITCH ( TRUE (), sid = [Focus restaurant id], "{DARK}", {DSW} > [Out-of-line threshold (week)], "{RED}", "{GREY}" )''', None, 'Formatting')
 M('Sales', 'Focus discount share (full weeks)', '''
         VAR f = [Focus restaurant id]
         RETURN CALCULATE ( [Discount share (full weeks)], REMOVEFILTERS ( Store ), Store[location_id] = f )''', P2, 'General · Restaurants')
@@ -293,7 +293,7 @@ M('Sales', 'Out-of-line line (full weeks)', "1.5 * [Chain discount share (full w
 # ---------------------------------------------------------------- RISK · 1 This week
 M('EmployeeWeek', 'Employees scored', "COALESCE ( CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[Risk] ) ) ), 0 )", N0, 'Risk · Employees')
 for p, lab in ((1, 'P1'), (2, 'P2'), (3, 'P3')):
-    M('EmployeeWeek', f'{lab} employees', f"CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[priority] = {p} ) )", N0, 'Risk · Employees')
+    M('EmployeeWeek', f'{lab} employees', f"CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[Priority number] = {p} ) )", N0, 'Risk · Employees')
 kpi('EmployeeWeek', 'P1 employees', N0, 'Risk · Employees', 'count', SELR)
 kpi('EmployeeWeek', 'P2 employees', N0, 'Risk · Employees', 'count', SELR)
 M('EmployeeWeek', 'Employees scored (week)', wk('[Employees scored]', SELR), N0, 'Risk · Employees')
@@ -309,14 +309,14 @@ M('EmployeeWeek', 'Employees on the list', f"COALESCE ( CALCULATE ( COUNTROWS ( 
 M('EmployeeWeek', 'Employees on the list (week)', wk('[Employees on the list]', SELR), N0, 'Risk · Employees')
 M('EmployeeWeek', 'Scored this week (text)', '"of " & FORMAT ( [Employees scored (week)], "#,0" ) & " scored this week"', None, 'Risk · Employees')
 M('EmployeeWeek', 'Median discount share of the listed (week)',
-  wk('MEDIANX ( FILTER ( EmployeeWeek, NOT ISBLANK ( EmployeeWeek[priority] ) ), EmployeeWeek[Discount share] )', SELR), P0, 'Risk · Employees')
+  wk('MEDIANX ( FILTER ( EmployeeWeek, NOT ISBLANK ( EmployeeWeek[Priority number] ) ), EmployeeWeek[Discount share] )', SELR), P0, 'Risk · Employees')
 M('EmployeeWeek', 'Their restaurants (text)',
-  wk('"their restaurants: " & FORMAT ( MEDIANX ( FILTER ( EmployeeWeek, NOT ISBLANK ( EmployeeWeek[priority] ) ), EmployeeWeek[Store usual] ), "0%" )', SELR), None, 'Risk · Employees')
+  wk('"their restaurants: " & FORMAT ( MEDIANX ( FILTER ( EmployeeWeek, NOT ISBLANK ( EmployeeWeek[Priority number] ) ), EmployeeWeek[Store usual] ), "0%" )', SELR), None, 'Risk · Employees')
 M('EmployeeWeek', 'New on the list (week)', f'''
         VAR w = {SELR}
         VAR cur = CALCULATETABLE ( VALUES ( EmployeeWeek[employee_id] ), REMOVEFILTERS ( Week ), TREATAS ( {{ w }}, Week[week_start] ), {LISTED} )
         VAR prev = CALCULATETABLE ( VALUES ( EmployeeWeek[employee_id] ), REMOVEFILTERS ( Week ), TREATAS ( {{ w - 7 }}, Week[week_start] ),
-            REMOVEFILTERS ( Store ), REMOVEFILTERS ( EmployeeWeek[Priority] ), NOT ISBLANK ( EmployeeWeek[priority] ) )
+            REMOVEFILTERS ( Store ), REMOVEFILTERS ( EmployeeWeek[Priority] ), NOT ISBLANK ( EmployeeWeek[Priority number] ) )
         RETURN COALESCE ( COUNTROWS ( EXCEPT ( cur, prev ) ), 0 )''', N0, 'Risk · Employees')
 M('EmployeeWeek', 'Also listed last week (week)', "[Employees on the list (week)] - [New on the list (week)]", N0, 'Risk · Employees')
 M('Signals', 'Listed employees with the signal (week)', f'''
@@ -326,20 +326,20 @@ M('Signals', 'Listed employees with the signal (week)', f'''
             KEEPFILTERS ( Signals[times_usual] >= 2 ), TREATAS ( emps, Signals[employee_id] ) ), 0 )''', N0, 'Risk · Employees')
 M('Signals', 'Most common signal', '''
         VAR t = ADDCOLUMNS ( ALL ( Signals[Signal] ), "@n", [Listed employees with the signal (week)] )
-        VAR top = TOPN ( 1, t, [@n], DESC )
-        RETURN MAXX ( top, [@n] )''', N0, 'Risk · Employees')
+        VAR best = TOPN ( 1, t, [@n], DESC )
+        RETURN MAXX ( best, [@n] )''', N0, 'Risk · Employees')
 M('Signals', 'Most common signal (text)', '''
         VAR t = ADDCOLUMNS ( ALL ( Signals[Signal] ), "@n", [Listed employees with the signal (week)] )
-        VAR top = TOPN ( 1, t, [@n], DESC )
-        RETURN LOWER ( MAXX ( top, Signals[Signal] ) ) & " ≥ 2× usual"''', None, 'Risk · Employees')
+        VAR best = TOPN ( 1, t, [@n], DESC )
+        RETURN LOWER ( MAXX ( best, Signals[Signal] ) ) & " ≥ 2× usual"''', None, 'Risk · Employees')
 M('Signals', 'Signal bar colour', f'''
         VAR r = RANKX ( ALLSELECTED ( Signals[Signal] ), [Listed employees with the signal (week)], , DESC )
         RETURN IF ( r = 1, "{RED}", "{GREY}" )''', None, 'Formatting')
 # one row per employee in the review tables
 M('EmployeeWeek', 'Listed (week)', wk(f'IF ( CALCULATE ( COUNTROWS ( EmployeeWeek ), {LISTED} ) > 0, 1 )', SELR), '0', 'Risk · Employees')
 M('EmployeeWeek', 'Flagged (week)', wk(f'IF ( CALCULATE ( COUNTROWS ( EmployeeWeek ), {FLAGGED} ) > 0, 1 )', SELR), '0', 'Risk · Employees')
-M('EmployeeWeek', 'Priority (week)', wk(f'VAR p = MIN ( EmployeeWeek[priority] ) RETURN {PRIO_TEXT}', SELR), None, 'Risk · Employees')
-M('EmployeeWeek', 'Priority colour (week)', wk(f'VAR p = MIN ( EmployeeWeek[priority] ) RETURN {PRIO_COLOUR}', SELR), None, 'Formatting')
+M('EmployeeWeek', 'Priority (week)', wk(f'VAR p = MIN ( EmployeeWeek[Priority number] ) RETURN {PRIO_TEXT}', SELR), None, 'Risk · Employees')
+M('EmployeeWeek', 'Priority colour (week)', wk(f'VAR p = MIN ( EmployeeWeek[Priority number] ) RETURN {PRIO_COLOUR}', SELR), None, 'Formatting')
 M('EmployeeWeek', 'Risk (week)', wk('MAX ( EmployeeWeek[Risk] )', SELR), P0, 'Risk · Employees')
 M('EmployeeWeek', 'Discount share (week)', wk('AVERAGE ( EmployeeWeek[Discount share] )', SELR), P1, 'Risk · Employees')
 M('EmployeeWeek', 'Store usual (week)', wk('AVERAGE ( EmployeeWeek[Store usual] )', SELR), P1, 'Risk · Employees')
@@ -398,9 +398,9 @@ M('EmployeeWeek', 'Flagged at focus (week)', '''
 
 # ---------------------------------------------------------------- EXPEDIENT (Employee slicer + week picker)
 M('EmployeeWeek', 'Expedient risk (text)', wk(f'''VAR r = MAX ( EmployeeWeek[Risk] )
-        VAR p = MIN ( EmployeeWeek[priority] )
+        VAR p = MIN ( EmployeeWeek[Priority number] )
         RETURN IF ( ISBLANK ( r ), "not scored", FORMAT ( r, "0%" ) & " · " & COALESCE ( {PRIO_TEXT}, "not listed" ) )''', SELR), None, 'Expedient')
-M('EmployeeWeek', 'Expedient risk colour', wk(f'VAR p = MIN ( EmployeeWeek[priority] ) RETURN SWITCH ( p, 1, "{RED}", 2, "{AMBER}", "#FFFFFF" )', SELR), None, 'Formatting')
+M('EmployeeWeek', 'Expedient risk colour', wk(f'VAR p = MIN ( EmployeeWeek[Priority number] ) RETURN SWITCH ( p, 1, "{RED}", 2, "{AMBER}", "#FFFFFF" )', SELR), None, 'Formatting')
 M('EmployeeWeek', 'Expedient percentile (text)', wk('''VAR pc = MAX ( EmployeeWeek[Risk percentile] )
         RETURN IF ( ISBLANK ( pc ), "fewer than 30 checks this week", "top " & FORMAT ( MAX ( 1, ROUND ( ( 1 - pc ) * 100, 0 ) ), "0" ) & "% of employees this week" )''', SELR), None, 'Expedient')
 M('EmployeeWeek', 'Works at', wk('VAR loc = MAX ( EmployeeWeek[location_id] ) RETURN COALESCE ( LOOKUPVALUE ( Store[Restaurant], Store[location_id], loc ), "—" )', SELR), None, 'Expedient')
@@ -412,13 +412,13 @@ M('ManagerHistory', 'Current manager', '''
         RETURN IF ( ISBLANK ( m ), "—", LOOKUPVALUE ( Manager[Manager], Manager[manager_id], m ) )''', None, 'Expedient')
 M('ManagerHistory', 'Current manager (text)', '''
         VAR t = TOPN ( 1, ManagerHistory, ManagerHistory[approvals_recent], DESC, ManagerHistory[To], DESC )
-        VAR top = MAXX ( t, ManagerHistory[approvals_recent] )
+        VAR best = MAXX ( t, ManagerHistory[approvals_recent] )
         VAR total = SUM ( ManagerHistory[approvals_recent] )
-        RETURN IF ( ISBLANK ( top ), "no approvals on record", FORMAT ( DIVIDE ( top, total ), "0%" ) & " of approvals, last 4 weeks" )''', None, 'Expedient')
+        RETURN IF ( ISBLANK ( best ), "no approvals on record", FORMAT ( DIVIDE ( best, total ), "0%" ) & " of approvals, last 4 weeks" )''', None, 'Expedient')
 M('EmployeeWeek', 'Own history (week)', wk('COALESCE ( MAX ( EmployeeWeek[Trend] ), "n/a" )', SELR), None, 'Expedient')
 M('EmployeeWeek', 'Weeks at P1 or P2 (text)', f'''
         VAR w = {SELR}
-        VAR l = CALCULATE ( COUNTROWS ( EmployeeWeek ), REMOVEFILTERS ( Week ), EmployeeWeek[week_start] <= w, EmployeeWeek[priority] IN {{ 1, 2 }} )
+        VAR l = CALCULATE ( COUNTROWS ( EmployeeWeek ), REMOVEFILTERS ( Week ), EmployeeWeek[week_start] <= w, EmployeeWeek[Priority number] IN {{ 1, 2 }} )
         VAR s = CALCULATE ( COUNTROWS ( EmployeeWeek ), REMOVEFILTERS ( Week ), EmployeeWeek[week_start] <= w, NOT ISBLANK ( EmployeeWeek[Risk] ) )
         RETURN FORMAT ( COALESCE ( l, 0 ), "0" ) & " of " & FORMAT ( COALESCE ( s, 0 ), "0" )''', None, 'Expedient')
 TYPICAL = 'REMOVEFILTERS ( Employee ), REMOVEFILTERS ( Store )'
@@ -428,7 +428,7 @@ for name, colname, fmt in (('Employee sales', 'Sales', USD0), ('Employee discoun
     if name != 'Employee risk':
         M('EmployeeWeek', name.replace('Employee', 'Typical'), f"CALCULATE ( MEDIAN ( EmployeeWeek[{colname}] ), {TYPICAL} )", fmt, 'Expedient')
 M('EmployeeWeek', 'Their store usual share', "AVERAGE ( EmployeeWeek[Store usual] )", P0, 'Expedient')
-M('EmployeeWeek', 'Employee risk colour', f'VAR p = MIN ( EmployeeWeek[priority] ) RETURN {PRIO_COLOUR}', None, 'Formatting')
+M('EmployeeWeek', 'Employee risk colour', f'VAR p = MIN ( EmployeeWeek[Priority number] ) RETURN {PRIO_COLOUR}', None, 'Formatting')
 M('Signals', 'Times usual (week)', wk('MAX ( Signals[times_usual] )', SELR), '0.00"×"', 'Expedient')
 M('Signals', 'Observed (week)', wk('MAX ( Signals[Observed] )', SELR), N0, 'Expedient')
 M('Signals', 'Expected (week)', wk('MAX ( Signals[Expected] )', SELR), X2, 'Expedient')

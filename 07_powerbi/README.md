@@ -35,6 +35,18 @@ A dark bar on top of every page is the page navigator. Every Risk and Expedient 
 - **Model.** 21 tables, 171 measures (one for every KPI of the HTML dashboards, plus its "(week)", "(last week)" and "(change)"
   versions and the colour measures), 25 relationships.
 
+## Tested against Databricks (2026-12-07)
+
+The project was opened in Power BI Desktop, refreshed from the Databricks SQL warehouse (all 21 tables loaded), and every data
+visual was run against the loaded model with `tools/visual_queries.py` + `tools/engine_check.ps1`: **87 visuals, 0 errors, 0 empty**.
+The numbers match the presentation and the other dashboards: week of Aug 13 → 21 P1 (+9 vs last week), 116 P2, 1 manager approving
+unusually (3+ of 4 signals); E-0295 first with 98 %. The expedient opens on E-0295 (pick any employee in *Search an employee*).
+
+```powershell
+python tools/visual_queries.py q.json
+powershell -File tools/engine_check.ps1 -Queries q.json -Out result.json    # with the project open and refreshed in Desktop
+```
+
 ## Open it and point it at Databricks
 
 1. Open `Sun Holdings Fraud Analysis.pbip` in Power BI Desktop (recent version with PBIR / TMDL enabled).

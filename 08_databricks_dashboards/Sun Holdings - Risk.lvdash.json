@@ -1,0 +1,2024 @@
+{
+  "datasets": [
+    {
+      "name": "ds_emp",
+      "displayName": "Employees per week with the weekly risk (employee_risk_week)",
+      "queryLines": [
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), emps AS (SELECT employee_id, concat('E-', lpad(CAST(row_number() OVER (ORDER BY sha2(concat('stack-overflow-final', CAST(employee_id AS STRING)), 256)) AS STRING), 4, '0')) AS employee FROM (SELECT DISTINCT employee_id FROM gold.employee_risk_week))\n",
+        "SELECT e.week_start, s.restaurant, m.employee, e.checks, CAST(e.sales AS DOUBLE) AS sales, CAST(e.discount_amount AS DOUBLE) AS discount_amount,\n",
+        "  e.discount_frequency AS discount_share, e.store_discount_share AS store_usual, e.cash_ratio, e.risk_percentile, e.risk_probability AS risk,\n",
+        "  CASE e.priority WHEN 1 THEN 'P1 High' WHEN 2 THEN 'P2 Medium' WHEN 3 THEN 'P3 Low' END AS priority,\n",
+        "  CASE e.trend_status WHEN 'rising' THEN 'Rising' WHEN 'spike' THEN 'Spike' WHEN 'falling' THEN 'Falling'\n",
+        "       WHEN 'stable' THEN 'Stable' WHEN 'insufficient_history' THEN 'New' ELSE 'n/a' END AS trend,\n",
+        "  e.reasons AS why, CAST(e.priority IN (1, 2) AS INT) AS flagged, CAST(e.priority = 1 AS INT) AS p1, CAST(e.priority = 2 AS INT) AS p2,\n",
+        "  CAST(e.priority IS NOT NULL AS INT) AS listed, CAST(e.risk_probability > 0.5 AS INT) AS above_50\n",
+        "FROM gold.employee_risk_week e JOIN stores s USING (location_id) JOIN emps m USING (employee_id)\n"
+      ]
+    },
+    {
+      "name": "ds_flagged",
+      "displayName": "Employees per week with the weekly risk (employee_risk_week)",
+      "queryLines": [
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), emps AS (SELECT employee_id, concat('E-', lpad(CAST(row_number() OVER (ORDER BY sha2(concat('stack-overflow-final', CAST(employee_id AS STRING)), 256)) AS STRING), 4, '0')) AS employee FROM (SELECT DISTINCT employee_id FROM gold.employee_risk_week))\n",
+        "SELECT e.week_start, s.restaurant, m.employee, e.checks, CAST(e.sales AS DOUBLE) AS sales, CAST(e.discount_amount AS DOUBLE) AS discount_amount,\n",
+        "  e.discount_frequency AS discount_share, e.store_discount_share AS store_usual, e.cash_ratio, e.risk_percentile, e.risk_probability AS risk,\n",
+        "  CASE e.priority WHEN 1 THEN 'P1 High' WHEN 2 THEN 'P2 Medium' WHEN 3 THEN 'P3 Low' END AS priority,\n",
+        "  CASE e.trend_status WHEN 'rising' THEN 'Rising' WHEN 'spike' THEN 'Spike' WHEN 'falling' THEN 'Falling'\n",
+        "       WHEN 'stable' THEN 'Stable' WHEN 'insufficient_history' THEN 'New' ELSE 'n/a' END AS trend,\n",
+        "  e.reasons AS why, CAST(e.priority IN (1, 2) AS INT) AS flagged, CAST(e.priority = 1 AS INT) AS p1, CAST(e.priority = 2 AS INT) AS p2,\n",
+        "  CAST(e.priority IS NOT NULL AS INT) AS listed, CAST(e.risk_probability > 0.5 AS INT) AS above_50\n",
+        "FROM gold.employee_risk_week e JOIN stores s USING (location_id) JOIN emps m USING (employee_id)\n",
+        "WHERE e.priority IN (1, 2)\n",
+        "ORDER BY e.priority, e.risk_probability DESC\n"
+      ]
+    },
+    {
+      "name": "ds_listed",
+      "displayName": "Employees per week with the weekly risk (employee_risk_week)",
+      "queryLines": [
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), emps AS (SELECT employee_id, concat('E-', lpad(CAST(row_number() OVER (ORDER BY sha2(concat('stack-overflow-final', CAST(employee_id AS STRING)), 256)) AS STRING), 4, '0')) AS employee FROM (SELECT DISTINCT employee_id FROM gold.employee_risk_week))\n",
+        "SELECT e.week_start, s.restaurant, m.employee, e.checks, CAST(e.sales AS DOUBLE) AS sales, CAST(e.discount_amount AS DOUBLE) AS discount_amount,\n",
+        "  e.discount_frequency AS discount_share, e.store_discount_share AS store_usual, e.cash_ratio, e.risk_percentile, e.risk_probability AS risk,\n",
+        "  CASE e.priority WHEN 1 THEN 'P1 High' WHEN 2 THEN 'P2 Medium' WHEN 3 THEN 'P3 Low' END AS priority,\n",
+        "  CASE e.trend_status WHEN 'rising' THEN 'Rising' WHEN 'spike' THEN 'Spike' WHEN 'falling' THEN 'Falling'\n",
+        "       WHEN 'stable' THEN 'Stable' WHEN 'insufficient_history' THEN 'New' ELSE 'n/a' END AS trend,\n",
+        "  e.reasons AS why, CAST(e.priority IN (1, 2) AS INT) AS flagged, CAST(e.priority = 1 AS INT) AS p1, CAST(e.priority = 2 AS INT) AS p2,\n",
+        "  CAST(e.priority IS NOT NULL AS INT) AS listed, CAST(e.risk_probability > 0.5 AS INT) AS above_50\n",
+        "FROM gold.employee_risk_week e JOIN stores s USING (location_id) JOIN emps m USING (employee_id)\n",
+        "WHERE e.priority IS NOT NULL\n",
+        "ORDER BY e.priority, e.risk_probability DESC\n"
+      ]
+    },
+    {
+      "name": "ds_emp_trend",
+      "displayName": "Employees per week with the weekly risk (employee_risk_week)",
+      "queryLines": [
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), emps AS (SELECT employee_id, concat('E-', lpad(CAST(row_number() OVER (ORDER BY sha2(concat('stack-overflow-final', CAST(employee_id AS STRING)), 256)) AS STRING), 4, '0')) AS employee FROM (SELECT DISTINCT employee_id FROM gold.employee_risk_week))\n",
+        "SELECT e.week_start, s.restaurant, m.employee, e.checks, CAST(e.sales AS DOUBLE) AS sales, CAST(e.discount_amount AS DOUBLE) AS discount_amount,\n",
+        "  e.discount_frequency AS discount_share, e.store_discount_share AS store_usual, e.cash_ratio, e.risk_percentile, e.risk_probability AS risk,\n",
+        "  CASE e.priority WHEN 1 THEN 'P1 High' WHEN 2 THEN 'P2 Medium' WHEN 3 THEN 'P3 Low' END AS priority,\n",
+        "  CASE e.trend_status WHEN 'rising' THEN 'Rising' WHEN 'spike' THEN 'Spike' WHEN 'falling' THEN 'Falling'\n",
+        "       WHEN 'stable' THEN 'Stable' WHEN 'insufficient_history' THEN 'New' ELSE 'n/a' END AS trend,\n",
+        "  e.reasons AS why, CAST(e.priority IN (1, 2) AS INT) AS flagged, CAST(e.priority = 1 AS INT) AS p1, CAST(e.priority = 2 AS INT) AS p2,\n",
+        "  CAST(e.priority IS NOT NULL AS INT) AS listed, CAST(e.risk_probability > 0.5 AS INT) AS above_50\n",
+        "FROM gold.employee_risk_week e JOIN stores s USING (location_id) JOIN emps m USING (employee_id)\n"
+      ]
+    },
+    {
+      "name": "ds_sig_high",
+      "displayName": "Each signal of the week against the employee's usual level (review_signals)",
+      "queryLines": [
+        "SELECT s.* FROM (\n",
+        "WITH emps AS (SELECT employee_id, concat('E-', lpad(CAST(row_number() OVER (ORDER BY sha2(concat('stack-overflow-final', CAST(employee_id AS STRING)), 256)) AS STRING), 4, '0')) AS employee FROM (SELECT DISTINCT employee_id FROM gold.employee_risk_week))\n",
+        "SELECT r.week_start, m.employee,\n",
+        "  CASE r.indicator WHEN 'Checks with a discount and a void' THEN 'Discount + void on one check' WHEN 'Discounts' THEN 'Discounts on many checks'\n",
+        "       ELSE r.indicator END AS signal,\n",
+        "  CAST(r.observed AS DOUBLE) AS observed, CAST(r.expected AS DOUBLE) AS expected, CAST(r.times_usual AS DOUBLE) AS times_usual,\n",
+        "  CAST(r.times_usual >= 2 AS INT) AS high\n",
+        "FROM semantic.review_signals r JOIN emps m USING (employee_id) WHERE r.period_weeks = 1\n",
+        ") s JOIN (\n",
+        "  SELECT m.employee, e.week_start FROM gold.employee_risk_week e JOIN (\n",
+        "    SELECT employee_id, concat('E-', lpad(CAST(row_number() OVER (ORDER BY sha2(concat('stack-overflow-final', CAST(employee_id AS STRING)), 256)) AS STRING), 4, '0')) AS employee\n",
+        "    FROM (SELECT DISTINCT employee_id FROM gold.employee_risk_week)) m USING (employee_id)\n",
+        "  WHERE e.priority IS NOT NULL) l ON l.employee = s.employee AND l.week_start = s.week_start\n",
+        "WHERE s.high = 1\n"
+      ]
+    },
+    {
+      "name": "ds_mgr",
+      "displayName": "Managers per week with the 4 approval signals (manager_risk_week)",
+      "queryLines": [
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), mgrs AS (SELECT manager_id, concat('M-', lpad(CAST(row_number() OVER (ORDER BY grp, sha2(concat('stack-overflow-final', CAST(manager_id AS STRING)), 256)) AS STRING), 3, '0')) AS manager FROM (SELECT DISTINCT manager_id, 0 AS grp FROM gold.manager_risk_week UNION ALL SELECT DISTINCT manager_id, 1 AS grp FROM gold.discount_events WHERE manager_id IS NOT NULL AND discount_employee_id IS NOT NULL AND manager_id NOT IN (SELECT manager_id FROM gold.manager_risk_week)))\n",
+        "SELECT g.week_start, s.restaurant, m.manager, g.approved_uses AS approvals, CAST(g.approved_amount AS DOUBLE) AS approved_amount,\n",
+        "  g.approved_employees, g.self_approval_ratio AS own_approvals_share, g.concentration_ratio AS share_to_one_employee,\n",
+        "  g.approved_voids_per_100_checks AS voids_per_100_checks, g.risk_probability AS manager_risk,\n",
+        "  CAST(coalesce(g.h_approvals, 0) >= 0.5 AS INT) AS high_approvals, CAST(coalesce(g.h_self_approval, 0) >= 0.5 AS INT) AS high_self_approval,\n",
+        "  CAST(coalesce(g.h_concentration, 0) >= 0.5 AS INT) AS high_concentration, CAST(coalesce(g.h_voids, 0) >= 0.5 AS INT) AS high_voids,\n",
+        "  CAST(coalesce(g.h_approvals, 0) >= 0.5 AS INT) + CAST(coalesce(g.h_self_approval, 0) >= 0.5 AS INT)\n",
+        "    + CAST(coalesce(g.h_concentration, 0) >= 0.5 AS INT) + CAST(coalesce(g.h_voids, 0) >= 0.5 AS INT) AS high_signals,\n",
+        "  CAST(CAST(coalesce(g.h_approvals, 0) >= 0.5 AS INT) + CAST(coalesce(g.h_self_approval, 0) >= 0.5 AS INT)\n",
+        "    + CAST(coalesce(g.h_concentration, 0) >= 0.5 AS INT) + CAST(coalesce(g.h_voids, 0) >= 0.5 AS INT) >= 3 AS INT) AS unusual\n",
+        "FROM gold.manager_risk_week g JOIN stores s USING (location_id) JOIN mgrs m USING (manager_id)\n",
+        "ORDER BY g.risk_probability DESC\n"
+      ]
+    },
+    {
+      "name": "ds_mgr_signals",
+      "displayName": "Managers per week with the 4 approval signals (manager_risk_week)",
+      "queryLines": [
+        "SELECT week_start, restaurant, signal, sum(high) AS managers_high FROM (\n",
+        "  SELECT week_start, restaurant, stack(4, 'Many approvals per check', high_approvals, 'Approves own discounts', high_self_approval,\n",
+        "    'Approvals on one employee', high_concentration, 'Approves many voids', high_voids) AS (signal, high)\n",
+        "  FROM (\n",
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), mgrs AS (SELECT manager_id, concat('M-', lpad(CAST(row_number() OVER (ORDER BY grp, sha2(concat('stack-overflow-final', CAST(manager_id AS STRING)), 256)) AS STRING), 3, '0')) AS manager FROM (SELECT DISTINCT manager_id, 0 AS grp FROM gold.manager_risk_week UNION ALL SELECT DISTINCT manager_id, 1 AS grp FROM gold.discount_events WHERE manager_id IS NOT NULL AND discount_employee_id IS NOT NULL AND manager_id NOT IN (SELECT manager_id FROM gold.manager_risk_week)))\n",
+        "SELECT g.week_start, s.restaurant, m.manager, g.approved_uses AS approvals, CAST(g.approved_amount AS DOUBLE) AS approved_amount,\n",
+        "  g.approved_employees, g.self_approval_ratio AS own_approvals_share, g.concentration_ratio AS share_to_one_employee,\n",
+        "  g.approved_voids_per_100_checks AS voids_per_100_checks, g.risk_probability AS manager_risk,\n",
+        "  CAST(coalesce(g.h_approvals, 0) >= 0.5 AS INT) AS high_approvals, CAST(coalesce(g.h_self_approval, 0) >= 0.5 AS INT) AS high_self_approval,\n",
+        "  CAST(coalesce(g.h_concentration, 0) >= 0.5 AS INT) AS high_concentration, CAST(coalesce(g.h_voids, 0) >= 0.5 AS INT) AS high_voids,\n",
+        "  CAST(coalesce(g.h_approvals, 0) >= 0.5 AS INT) + CAST(coalesce(g.h_self_approval, 0) >= 0.5 AS INT)\n",
+        "    + CAST(coalesce(g.h_concentration, 0) >= 0.5 AS INT) + CAST(coalesce(g.h_voids, 0) >= 0.5 AS INT) AS high_signals,\n",
+        "  CAST(CAST(coalesce(g.h_approvals, 0) >= 0.5 AS INT) + CAST(coalesce(g.h_self_approval, 0) >= 0.5 AS INT)\n",
+        "    + CAST(coalesce(g.h_concentration, 0) >= 0.5 AS INT) + CAST(coalesce(g.h_voids, 0) >= 0.5 AS INT) >= 3 AS INT) AS unusual\n",
+        "FROM gold.manager_risk_week g JOIN stores s USING (location_id) JOIN mgrs m USING (manager_id)\n",
+        "  ) m WHERE unusual = 1) GROUP BY ALL\n"
+      ]
+    },
+    {
+      "name": "ds_rest_risk",
+      "displayName": "Employees per week with the weekly risk (employee_risk_week)",
+      "queryLines": [
+        "SELECT week_start, restaurant, sum(p1) AS p1, sum(p2) AS p2, sum(flagged) AS flagged,\n",
+        "  max(p1) AS has_p1, max(flagged) AS has_flagged FROM (\n",
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), emps AS (SELECT employee_id, concat('E-', lpad(CAST(row_number() OVER (ORDER BY sha2(concat('stack-overflow-final', CAST(employee_id AS STRING)), 256)) AS STRING), 4, '0')) AS employee FROM (SELECT DISTINCT employee_id FROM gold.employee_risk_week))\n",
+        "SELECT e.week_start, s.restaurant, m.employee, e.checks, CAST(e.sales AS DOUBLE) AS sales, CAST(e.discount_amount AS DOUBLE) AS discount_amount,\n",
+        "  e.discount_frequency AS discount_share, e.store_discount_share AS store_usual, e.cash_ratio, e.risk_percentile, e.risk_probability AS risk,\n",
+        "  CASE e.priority WHEN 1 THEN 'P1 High' WHEN 2 THEN 'P2 Medium' WHEN 3 THEN 'P3 Low' END AS priority,\n",
+        "  CASE e.trend_status WHEN 'rising' THEN 'Rising' WHEN 'spike' THEN 'Spike' WHEN 'falling' THEN 'Falling'\n",
+        "       WHEN 'stable' THEN 'Stable' WHEN 'insufficient_history' THEN 'New' ELSE 'n/a' END AS trend,\n",
+        "  e.reasons AS why, CAST(e.priority IN (1, 2) AS INT) AS flagged, CAST(e.priority = 1 AS INT) AS p1, CAST(e.priority = 2 AS INT) AS p2,\n",
+        "  CAST(e.priority IS NOT NULL AS INT) AS listed, CAST(e.risk_probability > 0.5 AS INT) AS above_50\n",
+        "FROM gold.employee_risk_week e JOIN stores s USING (location_id) JOIN emps m USING (employee_id)\n",
+        ") e GROUP BY ALL ORDER BY p1 DESC, p2 DESC\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "this-week",
+      "displayName": "This week",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "this-week-t0",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# This week\nWho to review first this week and why. **P1 · High** — review first: top 5 % of the week's risk ranking AND rising or spiking against their own history. **P2 · Medium** — review next: top 5 % but stable/falling, OR rising while outside the top 5 %. **P3 · Low** — watch: top 5–10 %, OR a one-week spike outside the top 5 %. **Risk** = P(fraud | data): it starts at 3 % for everyone before the week's data; it ranks who to review first, it is not proof."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_emp",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`p1`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "P1 · High (review first)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "P1 · High (review first)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_emp",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`p2`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "P2 · Medium (review next)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "P2 · Medium (review next)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_emp",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`above_50`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Employees with risk above 50 %",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Employees with risk above 50 %",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mgr",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`unusual`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Managers approving unusually (3+ of 4 signals high)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Managers approving unusually (3+ of 4 signals high)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "table-5",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_flagged",
+                  "fields": [
+                    {
+                      "name": "employee",
+                      "expression": "`employee`"
+                    },
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    },
+                    {
+                      "name": "priority",
+                      "expression": "`priority`"
+                    },
+                    {
+                      "name": "trend",
+                      "expression": "`trend`"
+                    },
+                    {
+                      "name": "risk",
+                      "expression": "`risk`"
+                    },
+                    {
+                      "name": "why",
+                      "expression": "`why`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "employee",
+                    "displayName": "Employee"
+                  },
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant"
+                  },
+                  {
+                    "fieldName": "priority",
+                    "displayName": "Priority"
+                  },
+                  {
+                    "fieldName": "trend",
+                    "displayName": "Trend"
+                  },
+                  {
+                    "fieldName": "risk",
+                    "displayName": "Risk",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "why",
+                    "displayName": "Why"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Who goes first and why (P1 and P2)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 8,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "bar-6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_emp_trend",
+                  "fields": [
+                    {
+                      "name": "cat",
+                      "expression": "`week_start`"
+                    },
+                    {
+                      "name": "v",
+                      "expression": "SUM(`p1`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "cat",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "week_start"
+                },
+                "y": {
+                  "fieldName": "v",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "P1 employees",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "P1 per week",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 6,
+            "width": 4,
+            "height": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "employees",
+      "displayName": "Employees",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "employees-t0",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Employees\nEveryone on this week's list (P1, P2, P3) and the signals that put them there."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-7",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_listed",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "COUNT(`employee`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "On the list",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "On the list",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-8",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_listed",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "MEDIAN(`discount_share`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Median discount share",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Median discount share",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-9",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_listed",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "MEDIAN(`store_usual`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Their restaurants' usual",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Their restaurants' usual",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "pie-10",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_listed",
+                  "fields": [
+                    {
+                      "name": "cat",
+                      "expression": "`trend`"
+                    },
+                    {
+                      "name": "v",
+                      "expression": "COUNT(`employee`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "v",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "displayName": "value"
+                },
+                "color": {
+                  "fieldName": "cat",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "trend"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "title": "Trend against their own history",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "bar-11",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_sig_high",
+                  "fields": [
+                    {
+                      "name": "cat",
+                      "expression": "`signal`"
+                    },
+                    {
+                      "name": "v",
+                      "expression": "COUNT(DISTINCT `employee`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "v",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Employees",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "cat",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  },
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "signal"
+                }
+              },
+              "frame": {
+                "title": "What puts them on the list (employees with the signal at 2× their usual or more)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 5,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "table-12",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_listed",
+                  "fields": [
+                    {
+                      "name": "employee",
+                      "expression": "`employee`"
+                    },
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    },
+                    {
+                      "name": "priority",
+                      "expression": "`priority`"
+                    },
+                    {
+                      "name": "trend",
+                      "expression": "`trend`"
+                    },
+                    {
+                      "name": "discount_share",
+                      "expression": "`discount_share`"
+                    },
+                    {
+                      "name": "store_usual",
+                      "expression": "`store_usual`"
+                    },
+                    {
+                      "name": "risk_percentile",
+                      "expression": "`risk_percentile`"
+                    },
+                    {
+                      "name": "risk",
+                      "expression": "`risk`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "employee",
+                    "displayName": "Employee"
+                  },
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant"
+                  },
+                  {
+                    "fieldName": "priority",
+                    "displayName": "Priority"
+                  },
+                  {
+                    "fieldName": "trend",
+                    "displayName": "Trend"
+                  },
+                  {
+                    "fieldName": "discount_share",
+                    "displayName": "Discount share",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "store_usual",
+                    "displayName": "Store usual",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "risk_percentile",
+                    "displayName": "Risk percentile",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "risk",
+                    "displayName": "Risk",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "title": "The list",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 6,
+            "width": 7,
+            "height": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "managers",
+      "displayName": "Managers",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "managers-t0",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Managers\nManagers whose approvals look unusual. Same network as employees, 4 signals: approvals per check, approving their own discounts, approvals concentrated on one employee, approved voids. Unusual = 3 or more of the 4 signals high."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-13",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mgr",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`unusual`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Unusual managers",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Unusual managers",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-14",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mgr",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "COUNT(DISTINCT `manager`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Managers scored",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Managers scored",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-15",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mgr",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`approved_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Discounts approved",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Discounts approved",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-16",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mgr",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`approvals`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Approvals",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Approvals",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "table-17",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mgr",
+                  "fields": [
+                    {
+                      "name": "manager",
+                      "expression": "`manager`"
+                    },
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    },
+                    {
+                      "name": "manager_risk",
+                      "expression": "`manager_risk`"
+                    },
+                    {
+                      "name": "high_signals",
+                      "expression": "`high_signals`"
+                    },
+                    {
+                      "name": "approvals",
+                      "expression": "`approvals`"
+                    },
+                    {
+                      "name": "own_approvals_share",
+                      "expression": "`own_approvals_share`"
+                    },
+                    {
+                      "name": "share_to_one_employee",
+                      "expression": "`share_to_one_employee`"
+                    },
+                    {
+                      "name": "voids_per_100_checks",
+                      "expression": "`voids_per_100_checks`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "manager",
+                    "displayName": "Manager"
+                  },
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant"
+                  },
+                  {
+                    "fieldName": "manager_risk",
+                    "displayName": "Manager risk",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "high_signals",
+                    "displayName": "High signals"
+                  },
+                  {
+                    "fieldName": "approvals",
+                    "displayName": "Approvals"
+                  },
+                  {
+                    "fieldName": "own_approvals_share",
+                    "displayName": "Own approvals",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "share_to_one_employee",
+                    "displayName": "To one employee",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "voids_per_100_checks",
+                    "displayName": "Voids / 100 checks",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Manager risk (highest first)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 7,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "bar-18",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mgr_signals",
+                  "fields": [
+                    {
+                      "name": "cat",
+                      "expression": "`signal`"
+                    },
+                    {
+                      "name": "v",
+                      "expression": "SUM(`managers_high`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "v",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Managers",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "cat",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  },
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "signal"
+                }
+              },
+              "frame": {
+                "title": "What makes the unusual managers unusual",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 6,
+            "width": 5,
+            "height": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "restaurants",
+      "displayName": "Restaurants",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "restaurants-t0",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Restaurants\nWhere the flagged employees work."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-19",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_rest_risk",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`has_p1`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Restaurants with a P1",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Restaurants with a P1",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-20",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_rest_risk",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`has_flagged`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Restaurants with a P1 or P2",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Restaurants with a P1 or P2",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-21",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mgr",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`unusual`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Unusual managers there",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Unusual managers there",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "table-22",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_rest_risk",
+                  "fields": [
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    },
+                    {
+                      "name": "p1",
+                      "expression": "`p1`"
+                    },
+                    {
+                      "name": "p2",
+                      "expression": "`p2`"
+                    },
+                    {
+                      "name": "flagged",
+                      "expression": "`flagged`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant"
+                  },
+                  {
+                    "fieldName": "p1",
+                    "displayName": "P1"
+                  },
+                  {
+                    "fieldName": "p2",
+                    "displayName": "P2"
+                  },
+                  {
+                    "fieldName": "flagged",
+                    "displayName": "P1 + P2"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Where the flagged are (most P1 first)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 5,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "table-23",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_flagged",
+                  "fields": [
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    },
+                    {
+                      "name": "employee",
+                      "expression": "`employee`"
+                    },
+                    {
+                      "name": "priority",
+                      "expression": "`priority`"
+                    },
+                    {
+                      "name": "risk",
+                      "expression": "`risk`"
+                    },
+                    {
+                      "name": "why",
+                      "expression": "`why`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant"
+                  },
+                  {
+                    "fieldName": "employee",
+                    "displayName": "Employee"
+                  },
+                  {
+                    "fieldName": "priority",
+                    "displayName": "Priority"
+                  },
+                  {
+                    "fieldName": "risk",
+                    "displayName": "Risk",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "why",
+                    "displayName": "Why"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Who is flagged at each restaurant (pick a restaurant in Filters)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 6,
+            "width": 7,
+            "height": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "filters",
+      "displayName": "Filters",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layout": [
+        {
+          "widget": {
+            "name": "filter-24",
+            "queries": [
+              {
+                "name": "f_ds_emp_week_start",
+                "query": {
+                  "datasetName": "ds_emp",
+                  "fields": [
+                    {
+                      "name": "week_start",
+                      "expression": "`week_start`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_flagged_week_start",
+                "query": {
+                  "datasetName": "ds_flagged",
+                  "fields": [
+                    {
+                      "name": "week_start",
+                      "expression": "`week_start`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_listed_week_start",
+                "query": {
+                  "datasetName": "ds_listed",
+                  "fields": [
+                    {
+                      "name": "week_start",
+                      "expression": "`week_start`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_sig_high_week_start",
+                "query": {
+                  "datasetName": "ds_sig_high",
+                  "fields": [
+                    {
+                      "name": "week_start",
+                      "expression": "`week_start`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_mgr_week_start",
+                "query": {
+                  "datasetName": "ds_mgr",
+                  "fields": [
+                    {
+                      "name": "week_start",
+                      "expression": "`week_start`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_mgr_signals_week_start",
+                "query": {
+                  "datasetName": "ds_mgr_signals",
+                  "fields": [
+                    {
+                      "name": "week_start",
+                      "expression": "`week_start`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_rest_risk_week_start",
+                "query": {
+                  "datasetName": "ds_rest_risk",
+                  "fields": [
+                    {
+                      "name": "week_start",
+                      "expression": "`week_start`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "week_start",
+                    "displayName": "Week (Thu–Wed)",
+                    "queryName": "f_ds_emp_week_start"
+                  },
+                  {
+                    "fieldName": "week_start",
+                    "displayName": "Week (Thu–Wed)",
+                    "queryName": "f_ds_flagged_week_start"
+                  },
+                  {
+                    "fieldName": "week_start",
+                    "displayName": "Week (Thu–Wed)",
+                    "queryName": "f_ds_listed_week_start"
+                  },
+                  {
+                    "fieldName": "week_start",
+                    "displayName": "Week (Thu–Wed)",
+                    "queryName": "f_ds_sig_high_week_start"
+                  },
+                  {
+                    "fieldName": "week_start",
+                    "displayName": "Week (Thu–Wed)",
+                    "queryName": "f_ds_mgr_week_start"
+                  },
+                  {
+                    "fieldName": "week_start",
+                    "displayName": "Week (Thu–Wed)",
+                    "queryName": "f_ds_mgr_signals_week_start"
+                  },
+                  {
+                    "fieldName": "week_start",
+                    "displayName": "Week (Thu–Wed)",
+                    "queryName": "f_ds_rest_risk_week_start"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Week (Thu–Wed)",
+                "showTitle": true
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "DATE",
+                    "values": [
+                      {
+                        "value": "2026-08-13"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter-25",
+            "queries": [
+              {
+                "name": "f_ds_emp_restaurant",
+                "query": {
+                  "datasetName": "ds_emp",
+                  "fields": [
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_flagged_restaurant",
+                "query": {
+                  "datasetName": "ds_flagged",
+                  "fields": [
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_listed_restaurant",
+                "query": {
+                  "datasetName": "ds_listed",
+                  "fields": [
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_emp_trend_restaurant",
+                "query": {
+                  "datasetName": "ds_emp_trend",
+                  "fields": [
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_mgr_restaurant",
+                "query": {
+                  "datasetName": "ds_mgr",
+                  "fields": [
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_mgr_signals_restaurant",
+                "query": {
+                  "datasetName": "ds_mgr_signals",
+                  "fields": [
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_ds_rest_risk_restaurant",
+                "query": {
+                  "datasetName": "ds_rest_risk",
+                  "fields": [
+                    {
+                      "name": "restaurant",
+                      "expression": "`restaurant`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant",
+                    "queryName": "f_ds_emp_restaurant"
+                  },
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant",
+                    "queryName": "f_ds_flagged_restaurant"
+                  },
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant",
+                    "queryName": "f_ds_listed_restaurant"
+                  },
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant",
+                    "queryName": "f_ds_emp_trend_restaurant"
+                  },
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant",
+                    "queryName": "f_ds_mgr_restaurant"
+                  },
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant",
+                    "queryName": "f_ds_mgr_signals_restaurant"
+                  },
+                  {
+                    "fieldName": "restaurant",
+                    "displayName": "Restaurant",
+                    "queryName": "f_ds_rest_risk_restaurant"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Restaurant",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F3EEE8",
+        "dark": "#1F1A17"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#2A2421"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#2A2421"
+      },
+      "fontColor": {
+        "light": "#2E2724",
+        "dark": "#EFE8E1"
+      },
+      "selectionColor": {
+        "light": "#B23A2E",
+        "dark": "#E8715F"
+      },
+      "visualizationColors": [
+        "#4F5B66",
+        "#B23A2E",
+        "#C2873B",
+        "#8C9A7E",
+        "#9C6B4E",
+        "#6E7F8D",
+        "#B5AAA0"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    }
+  }
+}

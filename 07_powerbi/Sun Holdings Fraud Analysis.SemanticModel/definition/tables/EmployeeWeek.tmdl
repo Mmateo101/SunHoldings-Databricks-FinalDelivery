@@ -80,20 +80,20 @@ table EmployeeWeek
 		summarizeBy: none
 		sourceColumn: Risk
 
-	column priority
+	column 'Priority number'
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: 8cccaaf5-4125-5dc9-b9e3-4d0a5e4c58ce
+		lineageTag: c915f7a3-d5dd-53c7-984e-72bcf13f21b6
 		summarizeBy: none
-		sourceColumn: priority
+		sourceColumn: Priority number
 
 	column Priority
 		dataType: string
 		lineageTag: 2b6b3160-9ea7-56db-ad0f-0fd241e1c1a8
 		summarizeBy: none
 		sourceColumn: Priority
-		sortByColumn: priority
+		sortByColumn: 'Priority number'
 
 	column Trend
 		dataType: string
@@ -112,17 +112,17 @@ table EmployeeWeek
 		displayFolder: Risk · Employees
 		lineageTag: 6f2f753e-9f90-5150-8db7-f5c7e3bc5416
 
-	measure 'P1 employees' = CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[priority] = 1 ) )
+	measure 'P1 employees' = CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[Priority number] = 1 ) )
 		formatString: #,0
 		displayFolder: Risk · Employees
 		lineageTag: 591ba1bf-8263-5029-a0e5-36a92611f1a1
 
-	measure 'P2 employees' = CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[priority] = 2 ) )
+	measure 'P2 employees' = CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[Priority number] = 2 ) )
 		formatString: #,0
 		displayFolder: Risk · Employees
 		lineageTag: cf70b781-8850-5514-b9e0-18d44d9f8a8b
 
-	measure 'P3 employees' = CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[priority] = 3 ) )
+	measure 'P3 employees' = CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[Priority number] = 3 ) )
 		formatString: #,0
 		displayFolder: Risk · Employees
 		lineageTag: c41d8ae6-bda5-5497-bb02-584d75ac15b3
@@ -176,7 +176,7 @@ table EmployeeWeek
 		displayFolder: Risk · Employees
 		lineageTag: 66211677-6ce4-5fae-800f-cfe3799cfedc
 
-	measure 'Flagged employees' = CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[priority] IN { 1, 2 } ) )
+	measure 'Flagged employees' = CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[Priority number] IN { 1, 2 } ) )
 		formatString: #,0
 		displayFolder: Risk · Employees
 		lineageTag: 65a13bf5-6611-5519-af4c-2156b3dc6ed1
@@ -193,7 +193,7 @@ table EmployeeWeek
 		displayFolder: Risk · Employees
 		lineageTag: 287ea080-da2b-52d7-9eae-95b21a8835f1
 
-	measure 'Employees on the list' = COALESCE ( CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[priority] ) ) ), 0 )
+	measure 'Employees on the list' = COALESCE ( CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[Priority number] ) ) ), 0 )
 		formatString: #,0
 		displayFolder: Risk · Employees
 		lineageTag: 462b4001-636e-5c79-83ad-f6ec3c9fb259
@@ -211,22 +211,22 @@ table EmployeeWeek
 
 	measure 'Median discount share of the listed (week)' =
 			VAR w = [Selected risk week]
-			RETURN CALCULATE ( MEDIANX ( FILTER ( EmployeeWeek, NOT ISBLANK ( EmployeeWeek[priority] ) ), EmployeeWeek[Discount share] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+			RETURN CALCULATE ( MEDIANX ( FILTER ( EmployeeWeek, NOT ISBLANK ( EmployeeWeek[Priority number] ) ), EmployeeWeek[Discount share] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
 		formatString: 0%
 		displayFolder: Risk · Employees
 		lineageTag: 655c42a1-38d5-56c8-8dc4-c3118b757af3
 
 	measure 'Their restaurants (text)' =
 			VAR w = [Selected risk week]
-			RETURN CALCULATE ( "their restaurants: " & FORMAT ( MEDIANX ( FILTER ( EmployeeWeek, NOT ISBLANK ( EmployeeWeek[priority] ) ), EmployeeWeek[Store usual] ), "0%" ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+			RETURN CALCULATE ( "their restaurants: " & FORMAT ( MEDIANX ( FILTER ( EmployeeWeek, NOT ISBLANK ( EmployeeWeek[Priority number] ) ), EmployeeWeek[Store usual] ), "0%" ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
 		displayFolder: Risk · Employees
 		lineageTag: 72405c6a-ac63-5c91-88f3-63d962db2469
 
 	measure 'New on the list (week)' =
 			VAR w = [Selected risk week]
-			VAR cur = CALCULATETABLE ( VALUES ( EmployeeWeek[employee_id] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ), KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[priority] ) ) )
+			VAR cur = CALCULATETABLE ( VALUES ( EmployeeWeek[employee_id] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ), KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[Priority number] ) ) )
 			VAR prev = CALCULATETABLE ( VALUES ( EmployeeWeek[employee_id] ), REMOVEFILTERS ( Week ), TREATAS ( { w - 7 }, Week[week_start] ),
-			    REMOVEFILTERS ( Store ), REMOVEFILTERS ( EmployeeWeek[Priority] ), NOT ISBLANK ( EmployeeWeek[priority] ) )
+			    REMOVEFILTERS ( Store ), REMOVEFILTERS ( EmployeeWeek[Priority] ), NOT ISBLANK ( EmployeeWeek[Priority number] ) )
 			RETURN COALESCE ( COUNTROWS ( EXCEPT ( cur, prev ) ), 0 )
 		formatString: #,0
 		displayFolder: Risk · Employees
@@ -239,27 +239,27 @@ table EmployeeWeek
 
 	measure 'Listed (week)' =
 			VAR w = [Selected risk week]
-			RETURN CALCULATE ( IF ( CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[priority] ) ) ) > 0, 1 ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+			RETURN CALCULATE ( IF ( CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[Priority number] ) ) ) > 0, 1 ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
 		formatString: 0
 		displayFolder: Risk · Employees
 		lineageTag: 7410bd00-3eaa-58ba-b8c7-1f01727d8793
 
 	measure 'Flagged (week)' =
 			VAR w = [Selected risk week]
-			RETURN CALCULATE ( IF ( CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[priority] IN { 1, 2 } ) ) > 0, 1 ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+			RETURN CALCULATE ( IF ( CALCULATE ( COUNTROWS ( EmployeeWeek ), KEEPFILTERS ( EmployeeWeek[Priority number] IN { 1, 2 } ) ) > 0, 1 ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
 		formatString: 0
 		displayFolder: Risk · Employees
 		lineageTag: ca59916c-b1c7-533f-9810-d9bbaba195f4
 
 	measure 'Priority (week)' =
 			VAR w = [Selected risk week]
-			RETURN CALCULATE ( VAR p = MIN ( EmployeeWeek[priority] ) RETURN SWITCH ( p, 1, "P1 · High", 2, "P2 · Medium", 3, "P3 · Low", BLANK () ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+			RETURN CALCULATE ( VAR p = MIN ( EmployeeWeek[Priority number] ) RETURN SWITCH ( p, 1, "P1 · High", 2, "P2 · Medium", 3, "P3 · Low", BLANK () ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
 		displayFolder: Risk · Employees
 		lineageTag: 2f6929f5-1f9d-52d0-aff8-89fdabe1d983
 
 	measure 'Priority colour (week)' =
 			VAR w = [Selected risk week]
-			RETURN CALCULATE ( VAR p = MIN ( EmployeeWeek[priority] ) RETURN SWITCH ( p, 1, "#B23A2E", 2, "#D48A3A", 3, "#CDBBA7", "#C9C0B7" ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+			RETURN CALCULATE ( VAR p = MIN ( EmployeeWeek[Priority number] ) RETURN SWITCH ( p, 1, "#B23A2E", 2, "#D48A3A", 3, "#CDBBA7", "#C9C0B7" ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
 		displayFolder: Formatting
 		lineageTag: f9d7bce7-db11-5d24-baea-c3989afbe769
 
@@ -368,14 +368,14 @@ table EmployeeWeek
 	measure 'Expedient risk (text)' =
 			VAR w = [Selected risk week]
 			RETURN CALCULATE ( VAR r = MAX ( EmployeeWeek[Risk] )
-			VAR p = MIN ( EmployeeWeek[priority] )
+			VAR p = MIN ( EmployeeWeek[Priority number] )
 			RETURN IF ( ISBLANK ( r ), "not scored", FORMAT ( r, "0%" ) & " · " & COALESCE ( SWITCH ( p, 1, "P1 · High", 2, "P2 · Medium", 3, "P3 · Low", BLANK () ), "not listed" ) ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
 		displayFolder: Expedient
 		lineageTag: 1aea703a-a009-52c0-b87d-2ad2c0b3047e
 
 	measure 'Expedient risk colour' =
 			VAR w = [Selected risk week]
-			RETURN CALCULATE ( VAR p = MIN ( EmployeeWeek[priority] ) RETURN SWITCH ( p, 1, "#B23A2E", 2, "#D48A3A", "#FFFFFF" ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+			RETURN CALCULATE ( VAR p = MIN ( EmployeeWeek[Priority number] ) RETURN SWITCH ( p, 1, "#B23A2E", 2, "#D48A3A", "#FFFFFF" ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
 		displayFolder: Formatting
 		lineageTag: 1ed7dfbe-cbe5-5ec2-a289-a809292cf19e
 
@@ -406,7 +406,7 @@ table EmployeeWeek
 
 	measure 'Weeks at P1 or P2 (text)' =
 			VAR w = [Selected risk week]
-			VAR l = CALCULATE ( COUNTROWS ( EmployeeWeek ), REMOVEFILTERS ( Week ), EmployeeWeek[week_start] <= w, EmployeeWeek[priority] IN { 1, 2 } )
+			VAR l = CALCULATE ( COUNTROWS ( EmployeeWeek ), REMOVEFILTERS ( Week ), EmployeeWeek[week_start] <= w, EmployeeWeek[Priority number] IN { 1, 2 } )
 			VAR s = CALCULATE ( COUNTROWS ( EmployeeWeek ), REMOVEFILTERS ( Week ), EmployeeWeek[week_start] <= w, NOT ISBLANK ( EmployeeWeek[Risk] ) )
 			RETURN FORMAT ( COALESCE ( l, 0 ), "0" ) & " of " & FORMAT ( COALESCE ( s, 0 ), "0" )
 		displayFolder: Expedient
@@ -452,7 +452,7 @@ table EmployeeWeek
 		displayFolder: Expedient
 		lineageTag: 1b65f6ec-e41a-5440-8254-a0da2062b150
 
-	measure 'Employee risk colour' = VAR p = MIN ( EmployeeWeek[priority] ) RETURN SWITCH ( p, 1, "#B23A2E", 2, "#D48A3A", 3, "#CDBBA7", "#C9C0B7" )
+	measure 'Employee risk colour' = VAR p = MIN ( EmployeeWeek[Priority number] ) RETURN SWITCH ( p, 1, "#B23A2E", 2, "#D48A3A", 3, "#CDBBA7", "#C9C0B7" )
 		displayFolder: Formatting
 		lineageTag: 333f66ed-caaf-5cc4-91cc-56e1e4de1904
 
@@ -472,8 +472,8 @@ table EmployeeWeek
 				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
 				        else Parquet.Document(File.Contents(#"Local folder" & "\EmployeeWeek.parquet")),
 				    Selected = Table.SelectColumns(Source, {"week_start", "employee_id", "location_id", "checks", "sales", "discount_amount", "discount_frequency", "store_discount_share", "cash_ratio", "risk_percentile", "risk_probability", "priority", "priority_label", "trend", "reasons"}),
-				    Renamed = Table.RenameColumns(Selected, {{"checks", "Checks"}, {"sales", "Sales"}, {"discount_amount", "Discount amount"}, {"discount_frequency", "Discount share"}, {"store_discount_share", "Store usual"}, {"cash_ratio", "Cash or no tip ratio"}, {"risk_percentile", "Risk percentile"}, {"risk_probability", "Risk"}, {"priority_label", "Priority"}, {"trend", "Trend"}, {"reasons", "Why"}}),
-				    Typed = Table.TransformColumnTypes(Renamed, {{"week_start", type date}, {"employee_id", Int64.Type}, {"location_id", Int64.Type}, {"Checks", Int64.Type}, {"Sales", type number}, {"Discount amount", type number}, {"Discount share", type number}, {"Store usual", type number}, {"Cash or no tip ratio", type number}, {"Risk percentile", type number}, {"Risk", type number}, {"priority", Int64.Type}, {"Priority", type text}, {"Trend", type text}, {"Why", type text}})
+				    Renamed = Table.RenameColumns(Selected, {{"checks", "Checks"}, {"sales", "Sales"}, {"discount_amount", "Discount amount"}, {"discount_frequency", "Discount share"}, {"store_discount_share", "Store usual"}, {"cash_ratio", "Cash or no tip ratio"}, {"risk_percentile", "Risk percentile"}, {"risk_probability", "Risk"}, {"priority", "Priority number"}, {"priority_label", "Priority"}, {"trend", "Trend"}, {"reasons", "Why"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"week_start", type date}, {"employee_id", Int64.Type}, {"location_id", Int64.Type}, {"Checks", Int64.Type}, {"Sales", type number}, {"Discount amount", type number}, {"Discount share", type number}, {"Store usual", type number}, {"Cash or no tip ratio", type number}, {"Risk percentile", type number}, {"Risk", type number}, {"Priority number", Int64.Type}, {"Priority", type text}, {"Trend", type text}, {"Why", type text}})
 				in
 				    Typed
 

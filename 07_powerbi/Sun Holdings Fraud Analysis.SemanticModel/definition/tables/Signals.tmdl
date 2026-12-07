@@ -52,7 +52,7 @@ table Signals
 
 	measure 'Listed employees with the signal (week)' =
 			VAR w = [Selected risk week]
-			VAR emps = CALCULATETABLE ( VALUES ( EmployeeWeek[employee_id] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ), KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[priority] ) ) )
+			VAR emps = CALCULATETABLE ( VALUES ( EmployeeWeek[employee_id] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ), KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[Priority number] ) ) )
 			RETURN COALESCE ( CALCULATE ( DISTINCTCOUNT ( Signals[employee_id] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ),
 			    KEEPFILTERS ( Signals[times_usual] >= 2 ), TREATAS ( emps, Signals[employee_id] ) ), 0 )
 		formatString: #,0
@@ -61,16 +61,16 @@ table Signals
 
 	measure 'Most common signal' =
 			VAR t = ADDCOLUMNS ( ALL ( Signals[Signal] ), "@n", [Listed employees with the signal (week)] )
-			VAR top = TOPN ( 1, t, [@n], DESC )
-			RETURN MAXX ( top, [@n] )
+			VAR best = TOPN ( 1, t, [@n], DESC )
+			RETURN MAXX ( best, [@n] )
 		formatString: #,0
 		displayFolder: Risk · Employees
 		lineageTag: 98134130-7893-52c0-8d73-95df7be60203
 
 	measure 'Most common signal (text)' =
 			VAR t = ADDCOLUMNS ( ALL ( Signals[Signal] ), "@n", [Listed employees with the signal (week)] )
-			VAR top = TOPN ( 1, t, [@n], DESC )
-			RETURN LOWER ( MAXX ( top, Signals[Signal] ) ) & " ≥ 2× usual"
+			VAR best = TOPN ( 1, t, [@n], DESC )
+			RETURN LOWER ( MAXX ( best, Signals[Signal] ) ) & " ≥ 2× usual"
 		displayFolder: Risk · Employees
 		lineageTag: 267c830f-98c1-5437-a1f9-a192e7059a91
 

@@ -75,9 +75,9 @@ table ManagerHistory
 
 	measure 'Current manager (text)' =
 			VAR t = TOPN ( 1, ManagerHistory, ManagerHistory[approvals_recent], DESC, ManagerHistory[To], DESC )
-			VAR top = MAXX ( t, ManagerHistory[approvals_recent] )
+			VAR best = MAXX ( t, ManagerHistory[approvals_recent] )
 			VAR total = SUM ( ManagerHistory[approvals_recent] )
-			RETURN IF ( ISBLANK ( top ), "no approvals on record", FORMAT ( DIVIDE ( top, total ), "0%" ) & " of approvals, last 4 weeks" )
+			RETURN IF ( ISBLANK ( best ), "no approvals on record", FORMAT ( DIVIDE ( best, total ), "0%" ) & " of approvals, last 4 weeks" )
 		displayFolder: Expedient
 		lineageTag: 4fea5b61-1ba7-55fe-8f2e-56d77fcf9d62
 

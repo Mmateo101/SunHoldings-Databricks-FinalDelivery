@@ -122,6 +122,7 @@ def measure_colours(measures, cs):
 WEEK_AXIS = col('Week', 'Week')
 WEEK_PICK, STORE, FOCUS = col('Week picker', 'Week'), col('Store', 'Restaurant'), col('Focus restaurant', 'Focus restaurant name')
 EMP, MGR = col('Employee', 'Employee'), col('Manager', 'Manager')
+DEFAULT_EMPLOYEE = 'E-0295'   # expedient opens on the top P1 of the week of Aug 13 (same default as the Databricks dashboard)
 S, PAY, DU, V, EW, MW, SG, MH = 'Sales', 'Payments', 'DiscountUses', 'Voids', 'EmployeeWeek', 'ManagerWeek', 'Signals', 'ManagerHistory'
 TREND_COL = {'▲ Rising': RED, '● Spike': AMBER, '— Stable': GREY, '▼ Falling': GREEN, '· New': BORDER, '· n/a': BORDER}
 
@@ -235,6 +236,13 @@ class Page:
                    'general': [{'properties': {'selfFilterEnabled': P(True)}}],
                    'selection': [{'properties': {'singleSelect': P(single is not False), 'strictSingleSelect': P(single == 'strict'),
                                                  'selectAllCheckboxEnabled': P(single is False)}}]}
+            if k == 'emp':   # open the expedient on one employee (empty would mix everyone): the top P1 of the week of Aug 13
+                ent, prop = field['Column']['Expression']['SourceRef']['Entity'], field['Column']['Property']
+                obj['general'][0]['properties']['filter'] = {'filter': {
+                    'Version': 2, 'From': [{'Name': 'e', 'Entity': ent, 'Type': 0}],
+                    'Where': [{'Condition': {'In': {
+                        'Expressions': [{'Column': {'Expression': {'SourceRef': {'Source': 'e'}}, 'Property': prop}}],
+                        'Values': [[{'Literal': {'Value': f"'{DEFAULT_EMPLOYEE}'"}}]]}}}]}}
             self.add('sl_' + k, 'slicer', x, HEAD_Y + 2, w, 54, roles={'Values': [proj(field, header)]}, objects=obj, sync=sync)
             x -= 10
         self.text('foot', 12, 688, 1256, 30, [[(foot, {'fontSize': '7.5pt', 'color': MUTED})]], grow=False)

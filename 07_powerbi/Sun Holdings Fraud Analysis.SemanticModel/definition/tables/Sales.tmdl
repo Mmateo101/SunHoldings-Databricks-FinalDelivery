@@ -325,8 +325,8 @@ table Sales
 		lineageTag: 10af0c1b-0f94-5318-a044-3b9eba728645
 
 	measure 'Restaurant bar colour' =
-			VAR id = SELECTEDVALUE ( Store[location_id] )
-			RETURN SWITCH ( TRUE (), id = [Focus restaurant id], "#3A2F29", [Discount share of sales (week)] > [Out-of-line threshold (week)], "#B23A2E", "#C9C0B7" )
+			VAR sid = SELECTEDVALUE ( Store[location_id] )
+			RETURN SWITCH ( TRUE (), sid = [Focus restaurant id], "#3A2F29", [Discount share of sales (week)] > [Out-of-line threshold (week)], "#B23A2E", "#C9C0B7" )
 		displayFolder: Formatting
 		lineageTag: 31d5efb7-083a-5524-a4dc-27511a283037
 
