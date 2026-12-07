@@ -118,3 +118,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060a}
 .tour .ttag{position:absolute;left:0;top:0;opacity:0;visibility:hidden;background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px 0 rgba(13,15,23,.55);padding:6px 14px 8px;color:var(--ink);z-index:2}
 .tour .ttag b{display:block;font:700 30px/1.05 var(--hand);color:var(--red)}
 .tour .ttag span{display:block;font:500 16px/1.3 var(--body)}
+
+/* the solution board that fills up between products */
+.board{position:relative;background:var(--paper);border:6px solid var(--ink);box-shadow:16px 16px 0 rgba(13,15,23,.6);color:var(--ink)}
+.board .bh{position:absolute;top:0;height:200px;border-left:3px solid var(--ink);border-bottom:5px solid var(--ink);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:12px;background:var(--paper2)}
+.board .bh b{font:400 34px/1 var(--title);font-style:italic;text-align:center}
+.board .bh .tico{width:150px;height:100px;margin-bottom:22px}
+.board .br{position:absolute;left:0;border-top:2px dashed rgba(13,15,23,.3);display:flex;align-items:center;padding-left:26px;font:700 25px var(--body);background:var(--paper2)}
+.board .bc{position:absolute;border-left:3px solid var(--ink);border-top:2px dashed rgba(13,15,23,.3);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16px;font:700 31px/1.05 var(--hand);color:var(--red);opacity:0;visibility:hidden}
+.board .bc.no{color:var(--slate);font:500 18px var(--body)}
