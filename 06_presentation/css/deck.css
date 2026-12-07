@@ -127,3 +127,27 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060a}
 .board .br{position:absolute;left:0;border-top:2px dashed rgba(13,15,23,.3);display:flex;align-items:center;padding-left:26px;font:700 25px var(--body);background:var(--paper2)}
 .board .bc{position:absolute;border-left:3px solid var(--ink);border-top:2px dashed rgba(13,15,23,.3);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16px;font:700 31px/1.05 var(--hand);color:var(--red);opacity:0;visibility:hidden}
 .board .bc.no{color:var(--slate);font:500 18px var(--body)}
+
+.board .br{gap:14px;padding-left:18px;line-height:1.1}
+.board .br .rico{width:62px;height:56px;flex:none}
+.board .bc{flex-direction:column;gap:8px}
+.board .bc .cico{width:70px;height:52px;flex:none}
+
+/* tables scene: sheets of a folder, each a table screenshot */
+.tsheet{position:absolute;inset:0}
+.ttab2{position:absolute;top:0;height:64px;width:380px;background:var(--paper2);border:5px solid var(--ink);border-bottom:none;border-radius:14px 14px 0 0;display:flex;align-items:center;justify-content:center;font:700 22px var(--body);letter-spacing:4px}
+.tpage{position:absolute;left:0;right:0;top:59px;bottom:0;background:#FBFAF7;border:5px solid var(--ink);box-shadow:14px 14px 0 rgba(13,15,23,.55);padding:22px 26px;overflow:hidden}
+.tmeta{display:flex;justify-content:space-between;font:600 20px var(--num);color:#4A5168;padding-bottom:14px;border-bottom:2px solid #D9DCE3;margin-bottom:6px}
+.dbt{border-collapse:collapse;width:100%;font:500 20px/1.25 var(--num);color:#1B1F2B}
+.dbt th{font-weight:700;text-align:left;background:#F1F2F5;border:1px solid #D9DCE3;padding:10px 10px;white-space:nowrap}
+.dbt td{border:1px solid #E3E5EA;padding:11px 10px;white-space:nowrap;max-width:560px;overflow:hidden;text-overflow:ellipsis}
+.dbt td.n{text-align:right;font-variant-numeric:tabular-nums}
+.dbt td.nul{color:#9AA0AE;font-style:italic}
+.dbt .rn{color:#9AA0AE;text-align:right;width:34px;background:#F7F8FA}
+.dbt .pp{display:inline-block;padding:2px 10px;border-radius:4px;font-weight:700;color:#fff;background:#6B7594}
+.dbt .pp.p1{background:var(--red)}
+.tbi .dbt{font-size:16.5px}.tbi .dbt th,.tbi .dbt td{padding:9px 6px}
+.ttab2{z-index:2;color:#6B7594}.tsheet.on .ttab2{background:#FBFAF7;height:69px;color:var(--red)}
+.dbt{font-size:25px}.dbt th,.dbt td{padding:15px 14px}
+.tbi .dbt{font-size:15.5px}.tbi .dbt th,.tbi .dbt td{padding:14px 5px}
+.tupper .dbt{font-size:21px}.tupper .dbt th,.tupper .dbt td{padding:13px 9px}

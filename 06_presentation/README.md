@@ -1,16 +1,16 @@
-# Final presentation · The Discount Case (Noir)
+# Final presentation · Sun Holdings Fraud Analysis (Noir)
 
 Open `index.html` through a local server (`python -m http.server 8792` at the repository root → `/06_presentation/`).
 Space or Enter ▶ · ← back · F full screen · P pen · H highlight · X clear.
 
-39 steps, about 5 minutes:
+44 steps, about 6 minutes:
 
-1. **Cover**
-2. **Our goal and the stakeholders**: show every stakeholder how their business is doing and which employees to review first, measured with the signals we read as discount fraud; store managers, regional managers, upper management, auditors & BI
-3. **The measures**: 8 employee signals and the 4 manager signals of the model
-4. **Bayesian network: what is it for?** 6 signals → P(violation this week); the week-to-week memory; each employee against their own past
-5. **One employee, week by week**, and the weekly review list
-6. **Building the solution**, one continuous scene: a board of who gets what (stakeholders × products) fills up column by column. For each product the deck zooms from its column into the screenshot, a red box moves on each Space with a tag that says what you can read there, and the screenshot shrinks back into its column as a thumbnail before the next product: final tables → Dashboard 1 · General → Dashboard 2 · Risk → Dashboard 3 · Employee expedient → Thursday emails
+1. **Cover**: Sun Holdings Fraud Analysis · team
+2. **Our goal and the stakeholders**: help the stakeholders identify the employees whose behaviour may signal discount fraud, comparing each employee against themselves and against their peers; store managers, regional managers, upper management, auditors & BI
+3. **The measures**: the employee signals and the 4 manager signals
+4. **How does the Bayesian network work?** odds(fraud | week) = odds(π) × F₁ × … × F₆; each measure card is tied to its factor Fᵢ = hᵢ·aᵢ/0.10 + (1−hᵢ)(1−aᵢ)/0.90 (high ×5, normal ×0.56); the Markov chain carries last week's probability into this week's prior; the trend compares each employee with their own past
+5. **Tables**: the final tables as sheets of a folder, one per reader (regional managers, upper management, auditors & BI), rendered from `data.json → tables` (`build_tables.py`): every week, a review list
+6. **Our deliverables**, one continuous scene: a board of who gets what (stakeholders × products) fills up column by column. Store managers get only the Thursday email; the General dashboard goes to regional, upper management and auditors; the Risk dashboard to upper management and auditors; the expedient to regional managers (their employees), upper management and auditors. For each product the deck zooms from its column into the screenshot, a red box moves on each Space with a tag, and the screenshot shrinks back into its column: final tables → General → Risk → Employee expedient → Thursday emails (in an Outlook-style window, then the three side by side; `img/src/outlook.html`)
 7. **Questions**
 
 Numbers come from `data.json` (built in the team's analysis, IDs masked) and the screenshots in `img/shots/` (taken from 02–05 with

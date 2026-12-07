@@ -1,4 +1,4 @@
-/* THE DISCOUNT CASE — engine: state-based steps, comic-panel wipe, rain, pen */
+/* SUN HOLDINGS FRAUD ANALYSIS — engine: state-based steps, comic-panel wipe, rain, pen */
 let D = null;
 const stage = document.getElementById('stage'), scenesEl = document.getElementById('scenes');
 const RAIN = { target: 0, cur: 0 };

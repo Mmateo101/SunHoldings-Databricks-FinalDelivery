@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Thursday emails in an Outlook-style window</title>
+<!-- Source of img/shots/email_inbox.jpg (?v=inbox) and img/shots/email_all.jpg (?v=all).
+     The email bodies are the exact HTML in 05_thursday_emails/samples (the same HTML the alerts send), shown in iframes. -->
+<style>
+*{box-sizing:border-box}body{margin:0;width:1280px;height:800px;overflow:hidden;font:14px 'Segoe UI',system-ui,sans-serif;color:#242424;background:#f5f5f5}
+.top{height:44px;background:#0F6CBD;color:#fff;display:flex;align-items:center;padding:0 16px;gap:16px}
+.top b{font-size:16px;font-weight:600}.search{flex:0 0 460px;margin-left:120px;height:30px;border-radius:4px;background:#fff;color:#707070;display:flex;align-items:center;padding:0 12px}
+.ribbon{height:40px;background:#fff;border-bottom:1px solid #e0e0e0;display:flex;align-items:center;gap:22px;padding:0 16px;color:#424242}
+.ribbon .new{background:#0F6CBD;color:#fff;padding:6px 14px;border-radius:4px;font-weight:600}
+.main{display:flex;height:716px}
+.folders{width:190px;background:#fafafa;border-right:1px solid #e0e0e0;padding:10px 0}
+.folders div{padding:8px 18px}.folders .on{background:#E5EFF9;font-weight:600;border-left:3px solid #0F6CBD}
+.list{width:330px;background:#fff;border-right:1px solid #e0e0e0}
+.list h4{margin:0;padding:12px 16px;font-size:16px;border-bottom:1px solid #eee}
+.msg{padding:10px 16px 10px 19px;border-bottom:1px solid #f0f0f0}.msg.on{background:#CFE4FA;border-left:3px solid #0F6CBD;padding-left:16px}
+.msg .f{font-weight:600}.msg .s{color:#0F6CBD;font-weight:600;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg .p{color:#616161;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg .t{float:right;color:#616161;font-size:12px}
+.read{flex:1;background:#fff;display:flex;flex-direction:column;min-width:0}
+.hdr{padding:14px 20px;border-bottom:1px solid #eee}.hdr h2{margin:0 0 10px;font-size:19px;font-weight:600}
+.from{display:flex;align-items:center;gap:10px}.av{width:36px;height:36px;border-radius:50%;background:#C8372D;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.from small{display:block;color:#616161}
+.body{flex:1;overflow:hidden;position:relative}
+iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;background:#fff}
+/* all: three reading windows side by side */
+.all{display:flex;gap:14px;padding:14px;height:800px;background:#e9e9e9}
+.win{flex:1;background:#fff;border:1px solid #d0d0d0;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.win .bar{height:32px;background:#0F6CBD;color:#fff;display:flex;align-items:center;padding:0 12px;font-weight:600;font-size:13px}
+.win .hdr h2{font-size:15px;margin-bottom:6px}.win .hdr{padding:10px 14px}
+.win .who{font-size:12px;color:#616161}
+</style></head><body>
+<script>
+const S = '../../../05_thursday_emails/samples/', K = ['store_manager', 'regional_manager', 'upper_management'],
+  WHO = { store_manager: 'Store manager', regional_manager: 'Regional manager', upper_management: 'Upper management' };
+const v = new URLSearchParams(location.search).get('v') || 'inbox';
+const frame = (html, w, scale) => { const f = document.createElement('iframe'); f.srcdoc = html; f.style.width = w + 'px'; f.style.height = '3000px'; f.style.transform = `scale(${scale})`; return f; };
+(async () => {
+  const subj = await (await fetch(S + 'subjects.json')).json(), H = {};
+  for (const k of K) H[k] = await (await fetch(S + k + '.html')).text();
+  const pre = k => (H[k].match(/<span style="display:none[^>]*>([^<]*)</) || [, ''])[1];
+  if (v === 'inbox') {
+    document.body.innerHTML = `<div class="top"><b>Outlook</b><div class="search">Search</div></div>
+    <div class="ribbon"><span class="new">New mail</span><span>Delete</span><span>Archive</span><span>Reply</span><span>Forward</span></div>
+    <div class="main"><div class="folders"><div class="on">Inbox <span style="float:right">3</span></div><div>Drafts</div><div>Sent items</div><div>Archive</div></div>
+    <div class="list"><h4>Inbox · Thursday</h4>${K.map(k => `<div class="msg${k === 'regional_manager' ? ' on' : ''}" id="m-${k}"><span class="t">9:00</span><div class="f">Databricks · Stack Overflow</div><div class="s">${subj[k]}</div><div class="p">${WHO[k]} · ${pre(k)}</div></div>`).join('')}</div>
+    <div class="read"><div class="hdr"><h2 id="subj">${subj.regional_manager}</h2><div class="from"><div class="av">SO</div><div>Databricks · Stack Overflow<small>To: Regional manager · Thu 9:00</small></div></div></div><div class="body" id="body"></div></div></div>`;
+    document.getElementById('body').appendChild(frame(H.regional_manager, 700, 1));
+  } else {
+    document.body.innerHTML = `<div class="all">${K.map(k => `<div class="win"><div class="bar">${WHO[k]}</div><div class="hdr"><h2>${subj[k]}</h2><div class="who">Databricks · Stack Overflow → ${WHO[k]} · Thu 9:00</div></div><div class="body" id="b-${k}"></div></div>`).join('')}</div>`;
+    K.forEach(k => { const b = document.getElementById('b-' + k); b.appendChild(frame(H[k], 648, (b.clientWidth) / 648)); });
+  }
+  document.body.dataset.ready = 1;
+})();
+</script></body></html>

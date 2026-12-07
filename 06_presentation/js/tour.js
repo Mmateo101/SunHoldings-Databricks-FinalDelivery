@@ -1,4 +1,4 @@
-/* THE DISCOUNT CASE — building the solution, in one continuous scene.
+/* SUN HOLDINGS FRAUD ANALYSIS — building the solution, in one continuous scene.
    A board (who gets what from each product) fills up column by column. To show a product the deck zooms from its column
    into the screenshot, a red box moves on each Space and a tag says what you can read there; then the screenshot shrinks
    back into its column as a thumbnail and the next product starts from the board. Nothing cuts: the board is always there.
@@ -14,10 +14,10 @@ const xCol = i => { const free = KG.PW - 2 * KG.GAP, wA = Math.round(free * XF[0
 const XH = KG.Y1 - KG.TOP, XHH = Math.round((XH - KG.GAP) / 2), XHS = Math.round(XH * .44), XHW = Math.round((xCol(1)[1] - KG.GAP) / 2);
 
 /* ---------- the board: who gets what (rows) from each product (columns) ---------- */
-const READERS = ['Store managers', 'Regional managers', 'Upper management', 'Auditors & BI'];
+const READERS = STAKEHOLDERS, RICO = ['store', 'region', 'upper', 'audit'];
 const PRODUCTS = [
-  { name: 'Final tables', cells: ['—', 'Their restaurants', 'Summary per restaurant', 'Everything'] },
-  { name: 'General dashboard', cap: 'Dashboard 1 · General', cells: ['Their store', 'Their restaurants', 'All restaurants', 'Everything'],
+  { name: 'Final tables', ico: 'table', cells: ['—', 'Their restaurants', 'Everything', 'Everything'] },
+  { name: 'General dashboard', cap: 'Dashboard 1 · General', ico: 'dash', cells: ['—', 'Their restaurants', 'All restaurants', 'Everything'],
     W0: 1280, H0: 720, at: [215, 172, 1490], shots: { sales: 'general_sales.jpg', disc: 'general_discounts.jpg', rest: 'general_restaurants.jpg' },
     steps: [
       { shot: 'sales', b: stripB([1, 1, 1, 1.7], 0), t: 'General · Total sales', s: 'This week, and the change vs last week' },
@@ -26,7 +26,7 @@ const PRODUCTS = [
       { shot: 'disc', b: rowB([.56, .44], 0), t: 'Discounts · share of sales', s: 'Week by week, against the whole chain', tw: 420 },
       { shot: 'rest', b: rowB([.42, .58], 0), t: 'Who discounts the most?', s: 'Red = more than 1.5× the chain', tw: 400 },
       { shot: 'rest', b: rowB([.42, .58], 1), t: 'Is it every week?', s: 'One restaurant vs the chain and the out-of-line line', tw: 430, right: 1 }] },
-  { name: 'Risk dashboard', cap: 'Dashboard 2 · Risk', cells: ['—', 'Their restaurants', 'Summary', 'Everything'],
+  { name: 'Risk dashboard', cap: 'Dashboard 2 · Risk', ico: 'dash', cells: ['—', '—', 'All restaurants', 'Everything'],
     W0: 1280, H0: 720, at: [215, 172, 1490], shots: { week: 'risk_week.jpg', mgr: 'risk_managers.jpg' },
     steps: [
       { shot: 'week', b: stripB([1, 1, 1.9, 1.1], 0), t: 'Risk · Review first', s: 'Employees at priority 1 this week (▲ vs last week)' },
@@ -35,7 +35,7 @@ const PRODUCTS = [
       { shot: 'week', b: stripB([1, 1, 1.9, 1.1], 3), t: 'Managers approving unusually', s: '2 or more of their 4 signals are high', tw: 380, right: 1 },
       { shot: 'mgr', b: rowB([.6, .4], 0), t: 'Which managers', s: 'Risk of each manager, with approvals and how much goes to one employee', tw: 460 },
       { shot: 'mgr', b: rowB([.6, .4], 1), t: 'What makes them unusual', s: 'The signal behind each flag', tw: 360, right: 1 }] },
-  { name: 'Employee expedient', cap: 'Dashboard 3 · Employee expedient', cells: ['—', 'Their employees', '—', 'Any employee'],
+  { name: 'Employee expedient', cap: 'Dashboard 3 · Employee expedient', ico: 'file', cells: ['—', 'Their employees', 'Any employee', 'Any employee'],
     W0: 1280, H0: 720, at: [215, 172, 1490], shots: { x: 'expedient.jpg' },
     steps: [
       { shot: 'x', b: stripB(XS, 0), t: 'Search an employee', s: 'Risk this week, priority, and how they rank' },
@@ -45,12 +45,15 @@ const PRODUCTS = [
       { shot: 'x', b: [xCol(1)[0] + XHW + KG.GAP, KG.TOP + XHH + KG.GAP, XHW, XHH], t: 'Bayesian risk each week', s: 'Coloured by priority', tw: 330 },
       { shot: 'x', b: [xCol(2)[0], KG.TOP, xCol(2)[1], XHS], t: 'What is unusual', s: 'Each signal vs their own usual (× times)', tw: 330, right: 1 },
       { shot: 'x', b: [xCol(2)[0], KG.TOP + XHS + KG.GAP, xCol(2)[1], XH - XHS - KG.GAP], t: 'What to check', s: 'Why the model flagged them + the AI summary', tw: 330, right: 1 }] },
-  { name: 'Thursday email', cap: 'Every Thursday, an email', cells: ['Your week', 'Employees to review first', 'Week summary', '—'],
-    W0: 686, H0: 970, at: [650, 140, 620], shots: { reg: 'email_regional.jpg' },
+  { name: 'Thursday email', cap: 'Every Thursday, an email', ico: 'mail', cells: ['Your week', 'Employees to review first', 'Week summary', '—'],
+    W0: 1280, H0: 800, at: [260, 140, 1400], shots: { inbox: 'email_inbox.jpg', all: 'email_all.jpg' },
     steps: [
-      { shot: 'reg', b: [75, 77, 560, 62], t: 'One sentence first', s: 'Who to review this week', tw: 330 },
-      { shot: 'reg', b: [75, 243, 538, 416], t: 'The list, ordered by risk', s: 'Each ID opens the expedient', tw: 330 },
-      { shot: 'reg', b: [75, 680, 450, 88], t: 'Managers to watch', s: 'From the manager model', tw: 300 }] }];
+      { shot: 'inbox', b: [190, 84, 330, 290], t: 'Thursday, 9:00, in Outlook', s: 'One email per reader, with the week that closed on Wednesday', tw: 420 },
+      { shot: 'inbox', b: [590, 250, 590, 110], t: 'One sentence first', s: 'What to do this week', tw: 360 },
+      { shot: 'inbox', b: [590, 385, 590, 410], t: 'The list, ordered by risk', s: 'Each ID opens the expedient', tw: 360, right: 1 },
+      { shot: 'all', b: [14, 190, 408, 400], t: 'Store manager', s: 'Their week: sales, checks and discounts vs the chain', tw: 400 },
+      { shot: 'all', b: [436, 190, 408, 560], t: 'Regional manager', s: 'Who to review first, and the managers to watch', tw: 400 },
+      { shot: 'all', b: [858, 190, 408, 340], t: 'Upper management', s: 'The week in three numbers; no names', tw: 400 }] }];
 
 /* board geometry (stage px) */
 const BX = 90, BY = 160, BW = 1740, BH = 870, LW = 290, HH = 200, CW = (BW - LW) / PRODUCTS.length, RH = (BH - HH) / READERS.length;
@@ -61,12 +64,12 @@ const FLOW = [{ done: 0 }];
 PRODUCTS.forEach((p, c) => { if (!p.steps) return; p.steps.forEach((s, i) => FLOW.push({ cur: c, i, done: c - 1 })); FLOW.push({ done: c }); });
 
 SCENE({
-  id: 'build', rain: 0, caps: FLOW.map(f => f.cur != null ? PRODUCTS[f.cur].cap : f.done === 0 ? 'Building the solution' : f.done === PRODUCTS.length - 1 ? 'The whole solution' : 'What we have so far'),
+  id: 'build', rain: 0, caps: FLOW.map(f => f.cur != null ? PRODUCTS[f.cur].cap : 'Our deliverables'),
   build(r) {
     this.bg = BG(r, placeCork({ dark: true, seed: 3 }));
     const head = PRODUCTS.map((p, c) => `<div class="bh" style="left:${LW + c * CW}px;width:${CW}px">${c === 0 ? '<svg class="tico" viewBox="0 0 120 80"><rect x="4" y="4" width="112" height="72" fill="#EDE6D6" stroke="#0D0F17" stroke-width="4"/><path d="M4 24H116M4 44H116M4 62H116M42 4V76" stroke="#6B7594" stroke-width="3"/></svg>' : ''}<b>${p.name}</b></div>`).join('');
-    const rows = READERS.map((rd, i) => `<div class="br" style="top:${HH + i * RH}px;height:${RH}px;width:${LW}px">${rd}</div>` +
-      PRODUCTS.map((p, c) => `<div class="bc c${c}${p.cells[i] === '—' ? ' no' : ''}" style="left:${LW + c * CW}px;top:${HH + i * RH}px;width:${CW}px;height:${RH}px">${p.cells[i] === '—' ? 'no access' : p.cells[i]}</div>`).join('')).join('');
+    const rows = READERS.map((rd, i) => `<div class="br" style="top:${HH + i * RH}px;height:${RH}px;width:${LW}px"><svg class="rico" viewBox="-40 -36 80 72">${mugIcon(RICO[i], 0, 0, 1)}</svg><span>${rd}</span></div>` +
+      PRODUCTS.map((p, c) => `<div class="bc c${c}${p.cells[i] === '—' ? ' no' : ''}" style="left:${LW + c * CW}px;top:${HH + i * RH}px;width:${CW}px;height:${RH}px">${p.cells[i] === '—' ? 'no access' : `<svg class="cico" viewBox="-40 -30 80 60">${mugIcon(p.ico, 0, 0, 1, C.red)}</svg><span>${p.cells[i]}</span>`}</div>`).join('')).join('');
     this.board = mk(r, BW, BH, `<div class="board" style="width:${BW}px;height:${BH}px">${head}${rows}</div>`);
     this.cols = PRODUCTS.map((_, c) => [...this.board.querySelectorAll('.c' + c)]);
     this.heads = [...this.board.querySelectorAll('.bh')];
