@@ -4,8 +4,8 @@ bundle:
   name: stack_overflow_final_delivery
 
 include:
-  - resources/pipelines/*.yml
-  - resources/jobs/*.yml
+  - 01_final_tables/resources/pipelines/*.yml
+  - 01_final_tables/resources/jobs/*.yml
 
 variables:
   catalog:

@@ -1,6 +1,6 @@
 __pycache__/
 *.pyc
 .vercel/
-demo/_cache/
-demo/data.json
+shared/_cache/
+shared/data.json
 .databricks/
