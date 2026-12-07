@@ -1,0 +1,111 @@
+# Weekly job of the final delivery: silver → gold → final tables → stakeholder views → Thursday emails.
+# Runs every Wednesday at 22:00 (Monterrey) so the emails go out Thursday morning with the week that just closed
+# (weeks run Thursday to Wednesday). The weekly Bayesian model of employees runs in the team bundle
+# (stark_overflow, job "weekly_model"); this job waits for it through run_job_task.
+resources:
+  jobs:
+    final_tables:
+      name: Stack Overflow · final tables, views and Thursday emails
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 0 22 ? * WED"
+        timezone_id: America/Monterrey
+        pause_status: PAUSED          # unpause after the first manual run is checked
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+      environments:
+        - environment_key: numerical
+          spec:
+            environment_version: "4"
+            dependencies:
+              - numpy>=1.26,<3
+              - scipy>=1.11,<2
+              - pandas>=2.0,<3
+      tasks:
+        - task_key: refresh_silver
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.silver.id}
+
+        - task_key: gold_fraud_employee_day
+          depends_on: [{ task_key: refresh_silver }]
+          environment_key: numerical
+          notebook_task:
+            notebook_path: ../../src/transformations/run_in_job.py
+            base_parameters:
+              repo_root: ${workspace.file_path}
+              files: src/transformations/gold/fraud_employee_day.sql
+              vars: catalog=${var.catalog},target=${var.catalog}.gold.fraud_employee_day
+
+        - task_key: gold_fraud_employee_week
+          depends_on: [{ task_key: gold_fraud_employee_day }]
+          environment_key: numerical
+          notebook_task:
+            notebook_path: ../../src/transformations/run_in_job.py
+            base_parameters:
+              repo_root: ${workspace.file_path}
+              files: src/transformations/gold/fraud_employee_week.sql
+              vars: catalog=${var.catalog},source=${var.catalog}.gold.fraud_employee_day,target=${var.catalog}.gold.fraud_employee_week
+
+        - task_key: gold_fraud_manager_day
+          depends_on: [{ task_key: refresh_silver }]
+          environment_key: numerical
+          notebook_task:
+            notebook_path: ../../src/transformations/run_in_job.py
+            base_parameters:
+              repo_root: ${workspace.file_path}
+              files: src/transformations/gold/fraud_manager_day.sql
+              vars: catalog=${var.catalog},target=${var.catalog}.gold.fraud_manager_day
+
+        - task_key: gold_fraud_manager_week
+          depends_on: [{ task_key: gold_fraud_manager_day }]
+          environment_key: numerical
+          notebook_task:
+            notebook_path: ../../src/transformations/run_in_job.py
+            base_parameters:
+              repo_root: ${workspace.file_path}
+              files: src/transformations/gold/fraud_manager_week.sql
+              vars: catalog=${var.catalog},source=${var.catalog}.gold.fraud_manager_day,target=${var.catalog}.gold.fraud_manager_week
+
+        - task_key: weekly_bayesian_model     # employees: Bayesian model + time series → semantic.review_list
+          depends_on: [{ task_key: gold_fraud_employee_week }]
+          run_job_task:
+            job_id: ${var.model_job_id}
+
+        - task_key: employee_risk_week
+          depends_on: [{ task_key: weekly_bayesian_model }]
+          environment_key: numerical
+          notebook_task:
+            notebook_path: ../../src/transformations/run_in_job.py
+            base_parameters:
+              repo_root: ${workspace.file_path}
+              files: src/transformations/gold/final/employee_risk_week.sql
+              vars: catalog=${var.catalog},target=${var.catalog}.${var.final_schema}.employee_risk_week
+
+        - task_key: manager_risk_week
+          depends_on: [{ task_key: gold_fraud_manager_week }]
+          environment_key: numerical
+          notebook_task:
+            notebook_path: ../../src/transformations/gold/final/manager_risk_week.py
+            base_parameters:
+              catalog: ${var.catalog}
+              target: ${var.catalog}.${var.final_schema}.manager_risk_week
+
+        - task_key: stakeholder_views
+          depends_on: [{ task_key: employee_risk_week }, { task_key: manager_risk_week }]
+          environment_key: numerical
+          notebook_task:
+            notebook_path: ../../src/transformations/run_in_job.py
+            base_parameters:
+              repo_root: ${workspace.file_path}
+              files: src/transformations/gold/final/stakeholder_views.sql
+              vars: schema=${var.catalog}.${var.final_schema}
+
+        - task_key: thursday_emails
+          depends_on: [{ task_key: stakeholder_views }]
+          environment_key: numerical
+          notebook_task:
+            notebook_path: ../../emails/build_weekly_emails.py
+            base_parameters:
+              schema: ${var.catalog}.${var.final_schema}
+              send: "false"           # "true" sends through the SMTP secret scope; "false" only writes weekly_emails

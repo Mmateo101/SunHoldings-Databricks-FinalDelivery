@@ -1,0 +1,31 @@
+# Databricks Asset Bundle · Sun Holdings × Databricks × Tec · Team Stack Overflow · final delivery.
+# The workspace host comes from your local Databricks CLI profile (never committed).
+bundle:
+  name: stack_overflow_final_delivery
+
+include:
+  - resources/pipelines/*.yml
+  - resources/jobs/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog with the silver and gold layers.
+    default: applebees_semantic
+  final_schema:
+    description: Schema for the final tables and the stakeholder views.
+    default: gold
+  source_root:
+    description: Volume path with the raw JSONL extracts (bronze).
+  source_catalog:
+    description: Catalog for the Silver pipeline outputs.
+    default: workspace
+  silver_schema:
+    description: Silver schema written by the pipeline.
+    default: stark_silver_${workspace.current_user.short_name}
+  model_job_id:
+    description: Job id of the team's weekly Bayesian model (stark_overflow bundle, job weekly_model).
+
+targets:
+  dev:
+    mode: development
+    default: true
