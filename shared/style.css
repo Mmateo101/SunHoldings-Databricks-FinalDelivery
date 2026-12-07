@@ -31,8 +31,8 @@ html,body{margin:0;height:100%;background:#d9d2ca;font-family:var(--font);color:
 .kpi .v{position:absolute;left:4px;right:4px;bottom:22px;text-align:center;font:700 28px var(--font);white-space:nowrap}
 .kpi .s{position:absolute;left:4px;right:4px;bottom:5px;text-align:center;font:600 11px var(--font);color:var(--muted);white-space:nowrap}
 .up{color:var(--green)} .dn{color:var(--red)}
-.foot{left:12px;top:692px;width:760px;font:400 11px var(--font);color:var(--muted)}
-.note{left:760px;top:692px;width:508px;font:400 10px var(--font);color:var(--muted);text-align:right}
+.foot{left:12px;top:692px;width:540px;font:400 11px var(--font);color:var(--muted)}
+.note{left:560px;top:690px;width:708px;font:400 10.5px var(--font);color:var(--muted);text-align:right}
 svg text{font-family:var(--font)}
 /* tables */
 .tb{width:100%;border-collapse:collapse;font:400 11.5px var(--font)}

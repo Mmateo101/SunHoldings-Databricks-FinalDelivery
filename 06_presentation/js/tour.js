@@ -29,9 +29,9 @@ const PRODUCTS = [
   { name: 'Risk dashboard', cap: 'Dashboard 2 · Risk', ico: 'dash', cells: ['—', '—', 'All restaurants', 'Everything'],
     W0: 1280, H0: 720, at: [215, 172, 1490], shots: { week: 'risk_week.jpg', mgr: 'risk_managers.jpg' },
     steps: [
-      { shot: 'week', b: stripB([1, 1, 1.9, 1.1], 0), t: 'Risk · Review first', s: 'Employees at priority 1 this week (▲ vs last week)' },
+      { shot: 'week', b: stripB([1, 1, 1.9, 1.1], 0), t: 'Risk · Review first', s: 'P1 High: top 5% + rising or spike (▲ vs last week)' },
       { shot: 'week', b: rowB([.6, .4], 0), t: 'Who goes first, and why', s: 'Risk from the Bayesian network + the reason in words; a click opens the expedient', tw: 460 },
-      { shot: 'week', b: rowB([.6, .4], 1), t: 'Is the list growing?', s: 'Priority 1 employees per week', tw: 380, right: 1 },
+      { shot: 'week', b: rowB([.6, .4], 1), t: 'Is the list growing?', s: 'P1 High employees per week', tw: 380, right: 1 },
       { shot: 'week', b: stripB([1, 1, 1.9, 1.1], 3), t: 'Managers approving unusually', s: '2 or more of their 4 signals are high', tw: 380, right: 1 },
       { shot: 'mgr', b: rowB([.6, .4], 0), t: 'Which managers', s: 'Risk of each manager, with approvals and how much goes to one employee', tw: 460 },
       { shot: 'mgr', b: rowB([.6, .4], 1), t: 'What makes them unusual', s: 'The signal behind each flag', tw: 360, right: 1 }] },

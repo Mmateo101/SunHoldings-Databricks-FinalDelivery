@@ -110,7 +110,7 @@ SCENE({
 /* ============ 4. THE BAYESIAN NETWORK — where every measure enters ============ */
 const BN_SIGNALS = ['Discount frequency', 'Cash on discounted checks', 'No tip on discounted cards', 'Full comps', 'Discount + void', 'Voids'];   // Phase 3 network, a = 0.5 each, π = 3 %
 SCENE({
-  id: 'models', rain: 0, caps: ['Bayesian Network', 'Bayesian Network', 'Bayesian Network', 'This week remembers last week', 'Against their own past'],
+  id: 'models', rain: 0, caps: ['Bayesian Network', 'Bayesian Network', 'Bayesian Network', 'Bayesian Network · the result', 'This week remembers last week', 'Against their own past'],
   build(r) {
     this.bg = BG(r, placeCork({ dark: true, seed: 4 }));
     /* Bayes' rule, big, as a real fraction. Each term gets explained on its own click. */
@@ -142,18 +142,24 @@ SCENE({
     const stc = (D.early && D.early.status_counts) || {};
     let t = capsT(40, 60, 'EACH MEASURE VS. THEIR OWN EARLIER WEEKS', C.ink, 22) + Tx(40, 110, 'time series → trend', 40, C.red, 'hand');
     [['RISING', C.red, stc.rising], ['SPIKE', C.ink, stc.spike], ['STABLE', C.slate, stc.stable], ['FALLING', C.slate, stc.falling]].forEach(([w, col, n], i) => { t += G(stamp(150 + i * 300, 210, w, col, -6 + i * 4, 40) + (has(n) ? Tx(150 + i * 300, 280, F.full(n) + ' employee-weeks', 22, col, 'num', { text_anchor: 'middle' }) : ''), { class: 'stp' }); });
-    t += Tx(40, 350, 'Priority = Bayesian risk this week + trend  →  P1 review first · P2 next · P3 watch', 32, C.ink, 'body');
-    this.trend = mk(r, 1240, 390, `<div class="panel" style="width:1240px;height:390px">${panelSvg(1240, 390, t)}</div>`);
+    t += Tx(40, 345, 'P1 HIGH', 30, C.red, 'body', { letter_spacing: 3 }) + Tx(250, 345, 'top 5% of the week + rising or spike', 30, C.ink, 'body');
+    t += Tx(40, 395, 'P2 MEDIUM', 30, C.lamp2, 'body', { letter_spacing: 3 }) + Tx(250, 395, 'top 5% but stable, or rising', 30, C.ink, 'body');
+    t += Tx(40, 445, 'P3 LOW', 30, C.slate, 'body', { letter_spacing: 3 }) + Tx(250, 445, 'top 5–10%, or a one-week spike', 30, C.ink, 'body');
+    this.trend = mk(r, 1240, 480, `<div class="panel" style="width:1240px;height:480px">${panelSvg(1240, 480, t)}</div>`);
+    /* the result: after the data, each employee has their own number */
+    const Rz = D.model.result, rc = (big, small, col) => indexCard(400, 230, { lines: false }) + pin(200, 14, col) + Tx(200, 130, big, 96, col, 'num', { text_anchor: 'middle' }) + Tx(200, 195, small, 32, C.ink, 'hand', { text_anchor: 'middle' });
+    this.result = [rc(F.pct(Rz.median), 'the typical employee', C.slate), rc(String(Rz.over50), `employees above 50%`, C.red), rc(F.pct(Rz.max), 'the highest', C.red)].map(g => mk(r, 410, 240, svg(410, 240, g)));
   },
   go(k, tl) {
-    if (k <= 2) put(this.sheet, tl, 70, 165, 1780, { from: 'up', rot: 0, rin: 0 }); else put(this.sheet, tl, 210, 150, 1000, { rot: -1 });
+    if (k <= 3) put(this.sheet, tl, 70, 165, 1780, { from: 'up', rot: 0, rin: 0 }); else put(this.sheet, tl, 210, 150, 1000, { rot: -1 });
     tl.to(this.sheet.querySelectorAll('.hp'), { opacity: k === 1 ? 1 : 0, duration: .4 }, .2);
     tl.to(this.sheet.querySelectorAll('.hl'), { opacity: k === 2 ? 1 : 0, duration: .4 }, .2);
     if (k === 1) put(this.prior, tl, 640, 740, 420, { from: 'up', rot: -2, at: .3 }); else hide(this.prior, tl);
     if (k === 2) { const e = !this.cards._on; put(this.cards, tl, 0, 0, 1920, { from: 'none', rin: 0, at: .2 }); if (e) tl.fromTo(this.cards.querySelectorAll('.bs'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .8, stagger: .1 }, .6); }
     else hide(this.cards, tl);
-    if (k >= 3) put(this.markov, tl, 300, k === 3 ? 560 : 535, k === 3 ? 1500 : 1000, { from: 'up', rot: .5, at: .3 }); else hide(this.markov, tl);
-    if (k >= 4) { const ee = !this.trend._on; put(this.trend, tl, 830, 560, 1050, { from: 'right', rot: -.5, at: .3 }); put(this.markov, tl, 40, 620, 680, { rot: 1 }); if (ee) tl.fromTo(this.trend.querySelectorAll('.stp'), { opacity: 0, scale: 1.6, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, stagger: .18, duration: .35, ease: 'power4.in' }, 1); }
+    this.result.forEach((el, i) => k === 3 ? put(el, tl, 210 + i * 520, 760, 400, { from: 'up', rot: [-2, 1, -1][i], at: .2 + i * .15 }) : hide(el, tl));
+    if (k >= 4) put(this.markov, tl, 300, k === 4 ? 560 : 535, k === 4 ? 1500 : 1000, { from: 'up', rot: .5, at: .3 }); else hide(this.markov, tl);
+    if (k >= 5) { const ee = !this.trend._on; put(this.trend, tl, 830, 520, 1050, { from: 'right', rot: -.5, at: .3 }); put(this.markov, tl, 40, 620, 680, { rot: 1 }); if (ee) tl.fromTo(this.trend.querySelectorAll('.stp'), { opacity: 0, scale: 1.6, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, stagger: .18, duration: .35, ease: 'power4.in' }, 1); }
     else hide(this.trend, tl);
   },
   reset() { gsap.set(this.sheet.querySelectorAll('.hp,.hl'), { opacity: 0 }); }

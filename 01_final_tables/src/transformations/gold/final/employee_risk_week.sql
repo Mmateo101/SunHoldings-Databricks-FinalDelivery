@@ -56,7 +56,7 @@ SELECT
   r.store_discount_share,
   r.ts_status            AS trend_status,        -- time series vs their own history: rising / spike / stable ...
   r.ts_top_driver        AS trend_driver,
-  r.priority,                                    -- 1 high · 2 medium · 3 watch · NULL not on the list
+  r.priority,                                    -- 1 High (top 5% + rising/spike) · 2 Medium (top 5% stable, or rising) · 3 Low (top 5–10%, or a spike) · NULL not on the list
   r.reasons,
   r.bayes_percentile     AS risk_percentile,     -- share of employees scored that week with a lower risk (0-1)
   r.bayes_plausible_min  AS risk_plausible_min,

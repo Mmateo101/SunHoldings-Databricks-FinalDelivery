@@ -28,9 +28,9 @@ function render() {
   chrome({ title: 'Employee expedient', pages: [], desc: 'Who is this employee, who supervises them, and what is unusual?',
     band: `<div class="sl"><label>Search an employee</label><input id="xEmp" list="xList" value="${S.emp}" style="width:150px" autocomplete="off"><datalist id="xList">${ids.map(i => `<option value="${i}">`).join('')}</datalist></div>`
       + K.sel('xWeek', 'Week (Thu–Wed)', SCORED.map(i => [i, wlabel(W[i])]).reverse(), S.week, 200)
-      + K.sel('xTop', 'Priority 1 this week', [['', `Pick one (${top1.length})`], ...top1.map(r => [r.id, `${r.id} · ${store(r.loc)} · ${pct(r.risk_probability, 0)}`])], '', 260),
+      + K.sel('xTop', 'P1 High this week', [['', `Pick one (${top1.length})`], ...top1.map(r => [r.id, `${r.id} · ${store(r.loc)} · ${pct(r.risk_probability, 0)}`])], '', 260),
     foot: 'Source: employee_risk_week · gold.discount_events · ai_expedients (Databricks) · People and restaurants anonymized',
-    note: 'Risk = P(policy violation this week | evidence). It says who to review first; it is not proof of fraud.' });
+    note: K.PRIO_KEY + '. Risk ranks who to review first; it is not proof of fraud.' });
   const go = id => { if (BY[id]) { S.emp = id; render(); } };
   const inp = K.$('#xEmp'); inp.onchange = () => go(inp.value.trim().toUpperCase());
   K.$('#xWeek').onchange = e => { S.week = +e.target.value; render(); };
@@ -41,11 +41,11 @@ function render() {
   const curM = mh.slice().sort((a, b) => b[5] - a[5] || (b[3] > a[3] ? 1 : -1))[0];
   const listed = rows.filter(r => r.prio && r.prio <= 2 && r.w <= S.week).length, scored = rows.filter(r => r.risk_probability != null && r.w <= S.week).length;
   const p = cur.prio, pc = p ? PRIO[p][1] : C.grey;
-  strip([{ k: `${S.emp} · risk in the week of ${dshort(W[cur.w])}`, v: cur.risk_probability != null ? `${pct(cur.risk_probability, 0)} <span class="pill ${p ? PRIO[p][2] : 'p0'}" style="font-size:13px;vertical-align:6px">${p ? 'P' + p : 'not listed'}</span>` : 'not scored', s: cur.risk_percentile != null ? `top ${Math.max(1, Math.round((1 - cur.risk_percentile) * 100))}% of employees this week` : 'fewer than 30 checks this week' },
+  strip([{ k: `${S.emp} · risk in the week of ${dshort(W[cur.w])}`, v: cur.risk_probability != null ? `${pct(cur.risk_probability, 0)} <span class="pill ${p ? PRIO[p][2] : 'p0'}" style="font-size:13px;vertical-align:6px">${p ? 'P' + p + ' ' + PRIO[p][0] : 'not listed'}</span>` : 'not scored', s: cur.risk_percentile != null ? `top ${Math.max(1, Math.round((1 - cur.risk_percentile) * 100))}% of employees this week` : 'fewer than 30 checks this week' },
     { k: 'Works at', v: store(cur.loc), s: `${int(cur.checks)} checks · ${money(cur.sales)} this week` },
     { k: 'Current manager', v: curM ? curM[0] : '—', s: curM ? `${recent ? pct(curM[5] / recent, 0) : '—'} of approvals, last 4 weeks` : 'no approvals on record' },
     { k: 'Against their own history', v: `<span style="color:${(TREND[cur.trend] || ['', C.grey])[1]}">${(TREND[cur.trend] || ['n/a'])[0]}</span>`, s: 'this week vs their earlier weeks' },
-    { k: 'Weeks at P1 or P2', v: `${listed} of ${scored}`, color: listed > scored / 2 ? C.red : C.ink, s: 'scored weeks so far' }], [1.35, 1, 1, 1, 0.9]);
+    { k: 'Weeks at High or Medium', v: `${listed} of ${scored}`, color: listed > scored / 2 ? C.red : C.ink, s: 'scored weeks so far' }], [1.35, 1, 1, 1, 0.9]);
 
   /* ---- 2. who has supervised them, from when to when ---- */
   const fr = [.27, .46, .27], free = PW - 2 * GAP, wA = Math.round(free * fr[0]), wB = Math.round(free * fr[1]), wC = free - wA - wB, xA = PX, xB = xA + wA + GAP, xC = xB + wB + GAP;
@@ -69,7 +69,7 @@ function render() {
   pair('Cash or no tip on discounts (×)', 'cash_ratio', x => K.x2(x) + '×', 'trend', xB, TOP + hh + GAP);
   const rk = mine('risk_probability');
   cols(box('Risk each week (Bayesian network)', xB + ww + GAP, TOP + hh + GAP, ww, hh, 'alert'), wl, rk, { f: x => pct(x, 0), max: 1, L: 36, ticks: 4, focus: w => w === S.week,
-    color: (w) => { const r = at(w); return r && r.prio ? PRIO[r.prio][1] : C.grey; }, tips: W.map((d, w) => { const r = at(w); return `<b>${wlabel(d)}</b><br>${r && r.risk_probability != null ? `Risk ${pct(r.risk_probability, 0)} · ${r.prio ? 'P' + r.prio : 'not listed'}` : 'not scored'}`; }) });
+    color: (w) => { const r = at(w); return r && r.prio ? PRIO[r.prio][1] : C.grey; }, tips: W.map((d, w) => { const r = at(w); return `<b>${wlabel(d)}</b><br>${r && r.risk_probability != null ? `Risk ${pct(r.risk_probability, 0)} · ${r.prio ? K.PRIO_RULE[r.prio] : 'not listed'}` : 'not scored'}`; }) });
 
   /* ---- 4. what is unusual this week, and what to check ---- */
   const sg = (SIG[S.emp + '|' + cur.w] || []).slice().sort((a, b) => b.times - a.times), hs = Math.round(H * .44);

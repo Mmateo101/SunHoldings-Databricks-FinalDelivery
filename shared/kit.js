@@ -7,7 +7,12 @@
 window.K = (() => {
 'use strict';
 const C = { ink: '#2E2724', muted: '#7A6D64', border: '#E6DDD3', red: '#B23A2E', amber: '#D48A3A', sand: '#CDBBA7', grey: '#C9C0B7', dark: '#3A2F29', slate: '#4F5B66', ochre: '#C2873B', green: '#4F7A4A', cream: '#FAF6F1' };
-const PRIO = { 1: ['High', C.red, 'p1'], 2: ['Medium', C.amber, 'p2'], 3: ['Watch', C.sand, 'p3'] };
+const PRIO = { 1: ['High', C.red, 'p1'], 2: ['Medium', C.amber, 'p2'], 3: ['Low', C.sand, 'p3'] };
+/* the priority rule, the same text everywhere (dashboards, emails, deck, README) */
+const PRIO_RULE = { 1: 'P1 · High · review first: top 5% of the week’s risk ranking AND rising or spiking against their own history',
+  2: 'P2 · Medium · review next: top 5% but stable, OR rising against their own history',
+  3: 'P3 · Low · watch: between the top 5% and top 10%, OR a one-week spike' };
+const PRIO_KEY = '<b>P1 High</b> = top 5% + rising or spike · <b>P2 Medium</b> = top 5% stable, or rising · <b>P3 Low</b> = top 5–10%, or a spike · risk starts at 3% before the week’s data';
 const TREND = { rising: ['▲ Rising', C.red], spike: ['● Spike', C.amber], falling: ['▼ Falling', C.green], stable: ['— Stable', C.muted], insufficient_history: ['· New', C.grey], not_evaluated: ['· n/a', C.grey] };
 const $ = s => document.querySelector(s);
 const money = (v, d = 0) => v == null || !isFinite(v) ? '–' : (v < 0 ? '−' : '') + '$' + (Math.abs(v) >= 1e6 ? (Math.abs(v) / 1e6).toFixed(2) + 'M' : Math.abs(v) >= 1e4 ? (Math.abs(v) / 1e3).toFixed(1) + 'K' : Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }));
@@ -120,7 +125,7 @@ function heat(b, grid, rowLab, colLab, o = {}) {
     row.forEach((v, c) => { const a = v / m; s += `<rect x="${L + c * cw + 1}" y="${T + r * rh + 1}" width="${cw - 2}" height="${rh - 2}" fill="${o.color || C.slate}" fill-opacity="${(0.06 + a * .94).toFixed(3)}" data-tip="<b>${rowLab[r]} ${colLab[c]}</b><br>${o.f(v)}"/>`; }); });
   colLab.forEach((t, c) => { if (c % 2 === 0) s += `<text x="${L + c * cw + cw / 2}" y="${h - 4}" font-size="10" text-anchor="middle" fill="${C.muted}">${t}</text>`; });
   b.innerHTML = s + '</svg>'; }
-const pill = p => p ? `<span class="pill ${PRIO[p][2]}">P${p}</span>` : '<span class="pill p0">—</span>';
+const pill = p => p ? `<span class="pill ${PRIO[p][2]}" data-tip="${PRIO_RULE[p]}">P${p} ${PRIO[p][0]}</span>` : '<span class="pill p0">—</span>';
 const trendTxt = t => { const [s, c] = TREND[t] || ['· n/a', C.grey]; return `<span class="trend" style="color:${c}">${s}</span>`; };
 
 /* ---------------- scaling + screenshot mode ---------------- */
@@ -131,6 +136,6 @@ addEventListener('resize', fit); addEventListener('DOMContentLoaded', fit);
 const readHash = () => Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(kv => kv.split('=').map(decodeURIComponent)));
 const writeHash = st => { const h = Object.entries(st).filter(([, v]) => v != null && v !== '').map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&'); history.replaceState(null, '', '#' + h); };
 
-return { PX, PW, TOP, strip, box, row, C, PRIO, TREND, $, money, int, pct, x2, dshort, wlabel, esc, sum, median, chg, Y0, Y1, KX, KW, CX, CW, GAP, SY, el, at, chrome, kpis, frame, area, split, vsplit, sel, seg, bindSel, bindSeg,
+return { PX, PW, TOP, strip, box, row, C, PRIO, PRIO_RULE, PRIO_KEY, TREND, $, money, int, pct, x2, dshort, wlabel, esc, sum, median, chg, Y0, Y1, KX, KW, CX, CW, GAP, SY, el, at, chrome, kpis, frame, area, split, vsplit, sel, seg, bindSel, bindSeg,
   niceMax, cols, hbars, lines, heat, pill, trendTxt, fit, readHash, writeHash };
 })();

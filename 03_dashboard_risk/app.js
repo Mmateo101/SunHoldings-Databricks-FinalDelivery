@@ -24,7 +24,7 @@ const page = (extraBand = '') => {
   chrome({ title: 'Risk', pages: PAGES, page: S.page, onPage: p => { S.page = p; render(); },
     band: sel('rWeek', 'Review week (Thu–Wed)', SCORED.map(i => [i, wlabel(W[i])]).reverse(), S.week, 200) + sel('rStore', 'Restaurant', [['all', 'All restaurants'], ...Object.entries(STORES)], S.store, 220) + extraBand,
     foot: `Source: employee_risk_week · manager_risk_week (Databricks) · People and restaurants anonymized`,
-    note: 'Risk = P(policy violation this week | evidence). It ranks who to review first; it is not proof of fraud.' });
+    note: K.PRIO_KEY + '. Risk ranks who to review first; it is not proof of fraud.' });
   bindSel('rWeek', v => S.week = +v, render); bindSel('rStore', v => S.store = v, render); bindSeg('rPrio', v => S.prio = v, render);
 };
 /* list of people as rows (like the email): ID + restaurant, risk bar, the reason in words; click → expedient */
@@ -41,21 +41,21 @@ function week() {
   const e = E(S.week), ep = E(S.week - 1), m = Mg(S.week), mp = Mg(S.week - 1), p1 = n(e, 1), p1p = n(ep, 1);
   page();
   const fl = e.filter(r => r.prio === 1 || r.prio === 2), unu = a => a.filter(r => r.prob >= UNU).length;
-  strip([{ k: 'Review first (P1)', v: int(p1), s: chg(p1, p1p, { count: true, goodUp: false }) },
-    { k: 'Review next (P2)', v: int(n(e, 2)), color: C.amber, s: chg(n(e, 2), n(ep, 2), { count: true, goodUp: false }) },
-    { k: 'Are the flagged getting worse? (P1 + P2)', bar: ['rising', 'spike', 'stable', 'falling'].map(t => [TREND[t][0], fl.filter(r => r.trend === t).length, t === 'rising' ? C.red : t === 'spike' ? C.amber : t === 'stable' ? C.grey : C.sand]) },
+  strip([{ k: 'P1 High · review first', v: int(p1), s: chg(p1, p1p, { count: true, goodUp: false }) },
+    { k: 'P2 Medium · review next', v: int(n(e, 2)), color: C.amber, s: chg(n(e, 2), n(ep, 2), { count: true, goodUp: false }) },
+    { k: 'Are High + Medium getting worse?', bar: ['rising', 'spike', 'stable', 'falling'].map(t => [TREND[t][0], fl.filter(r => r.trend === t).length, t === 'rising' ? C.red : t === 'spike' ? C.amber : t === 'stable' ? C.grey : C.sand]) },
     { k: 'Managers approving unusually', v: int(unu(m)), s: `2+ of 4 signals high · ${chg(unu(m), unu(mp), { count: true, goodUp: false })}` }], [1, 1, 1.9, 1.1]);
   const [[x1, w1], [x2, w2]] = row([.6, .4]);
   peopleRows(box('Who goes first, and why? · click to open the expedient', x1, TOP, w1, H, 'list'), fl.sort((a, b) => a.prio - b.prio || b.prob - a.prob).slice(0, 8));
   const counts = SCORED.map(i => n(E(i), 1));
-  cols(box('Is the review list growing? (P1 per week)', x2, TOP, w2, H, 'bars'), wl, counts, { focus: i => SCORED[i] === S.week, color: (i, f) => f ? C.red : C.grey, L: 30, tips: SCORED.map((w, i) => `<b>${wlabel(W[w])}</b><br>${counts[i]} employees at priority 1`) });
+  cols(box('Is the review list growing? (P1 High per week)', x2, TOP, w2, H, 'bars'), wl, counts, { focus: i => SCORED[i] === S.week, color: (i, f) => f ? C.red : C.grey, L: 30, tips: SCORED.map((w, i) => `<b>${wlabel(W[w])}</b><br>${counts[i]} employees at P1 High`) });
 }
 
 /* =================== 2. EMPLOYEES: what puts them on the list, and the list =================== */
 function employees() {
   const e = E(S.week), listed = e.filter(r => r.prio && (S.prio === 'all' || String(r.prio) === S.prio));
   const sigCount = Object.keys(SIGN).map(k => [SIGN[k], listed.filter(r => (SIG[r.id + '|' + S.week] || []).some(s => s.ind === k && s.times >= 2)).length]).sort((a, b) => b[1] - a[1]);
-  page(K.seg('rPrio', 'Priority', [['all', 'All'], ['1', 'P1'], ['2', 'P2'], ['3', 'P3']], S.prio));
+  page(K.seg('rPrio', 'Priority', [['all', 'All'], ['1', 'P1 High'], ['2', 'P2 Medium'], ['3', 'P3 Low']], S.prio));
   const ds = K.median(listed.map(r => r.ds)), sds = K.median(listed.map(r => r.sds)), nw = listed.filter(r => !EMP.some(x => x.id === r.id && x.w === S.week - 1 && x.prio)).length;
   strip([{ k: 'Employees on the list', v: int(listed.length), s: `of ${int(e.length)} scored this week` },
     { k: 'Checks they discount (median)', v: pct(ds, 0), color: C.red, s: `their restaurants: ${pct(sds, 0)}` },
@@ -96,7 +96,7 @@ function restaurants() {
   const mine = all.filter(r => String(r.loc) === String(focus)), prev = EMP.filter(r => r.w === S.week - 1 && String(r.loc) === String(focus) && (r.prio === 1 || r.prio === 2)).length, fl = n(mine, 1) + n(mine, 2);
   strip([{ k: 'Restaurants with someone at P1', v: int(rank.filter(d => d[1][0]).length), s: `of ${Object.keys(STORES).length} restaurants` },
     { k: 'Restaurants with P1 or P2', v: int(rank.length), s: 'this week' },
-    { k: store(focus), v: `${n(mine, 1)} P1 · ${n(mine, 2)} P2`, color: C.red, s: chg(fl, prev, { count: true, goodUp: false }) },
+    { k: store(focus), v: `${n(mine, 1)} High · ${n(mine, 2)} Medium`, color: C.red, s: chg(fl, prev, { count: true, goodUp: false }) },
     { k: `Unusual managers at ${store(focus)}`, v: int(MGR.filter(r => r.w === S.week && String(r.loc) === String(focus) && r.prob >= UNU).length), s: '2+ of 4 signals high' }], [1, 1, 1.2, 1.2]);
   const [[x1, w1], [x2, w2]] = row([.42, .58]);
   const top = rank.slice(0, 14);

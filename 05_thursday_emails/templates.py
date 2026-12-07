@@ -11,6 +11,10 @@ from html import escape
 
 INK, MUTED, LINE, RED, AMBER, GREEN, CREAM, BAND = '#2E2724', '#7A6D64', '#E6DDD3', '#B23A2E', '#D48A3A', '#4F7A4A', '#FAF6F1', '#3A2F29'
 FONT = "font-family:'Segoe UI',Helvetica,Arial,sans-serif"
+PRIO_NAME = {1: 'High', 2: 'Medium', 3: 'Low'}
+# the priority rule, same words as the dashboards (shared/kit.js) and the deck
+PRIO_LINE = ('P1 High = top 5% of the week and rising or spiking against their own history · P2 Medium = top 5% but stable, or rising · '
+             'P3 Low = top 5–10%, or a one-week spike. Risk starts at 3% for everyone before the week’s data.')
 
 
 def money(v):
@@ -115,8 +119,8 @@ def regional_manager(d, link='#'):
     n = len([p for p in d['people'] if p[2] == 1])
     n2 = len(d['people']) - n
     headline = (f"Review {n} employee{'s' if n != 1 else ''} first this week{f', then {n2} more' if n2 else ''}." if n
-                else 'Nobody in your restaurants reached priority 1 this week.')
-    body = _text(f"Priority 1 in your restaurants: <b>{d['p1']}</b> this week, {d['p1_prev']} last week. Ordered by priority and risk; each ID opens the employee's expedient.", 14, MUTED)
+                else 'Nobody in your restaurants reached P1 High this week.')
+    body = _text(f"P1 High in your restaurants: <b>{d['p1']}</b> this week, {d['p1_prev']} last week. Ordered by priority and risk; each ID opens the employee's expedient.", 14, MUTED)
     body += _section('Review first')
     rows = ''
     for eid, st, pr, risk, trend, why in d['people']:
@@ -124,7 +128,7 @@ def regional_manager(d, link='#'):
         rows += f"""<tr><td style="padding:10px 0;border-bottom:1px solid {LINE}">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
             <td style="{FONT};font-size:15px"><a href="{link}" style="color:{INK};font-weight:700;text-decoration:underline">{escape(eid)}</a>
-              <span style="display:inline-block;margin-left:6px;padding:1px 7px;background:{col};color:#fff;font-size:11px;font-weight:700;border-radius:2px">P{pr}</span>
+              <span style="margin-left:6px;color:{col};font-size:12px;font-weight:700">P{pr} {PRIO_NAME[pr].upper()}</span>
               <span style="color:{MUTED};font-size:13px"> · {escape(st)}{' · ▲ rising' if trend == 'rising' else ''}</span></td>
             <td align="right" style="{FONT};font-size:22px;font-weight:700;color:{col}">{pct(risk, 0)}</td></tr>
             <tr><td colspan="2" style="{FONT};font-size:13px;line-height:1.45;color:{INK};padding-top:2px">{escape(why)}</td></tr></table></td></tr>"""
@@ -134,9 +138,9 @@ def regional_manager(d, link='#'):
         body += _text('<br>'.join(f"<b>{escape(m)}</b> · {escape(st)} &nbsp;<span style='color:{RED};font-weight:700'>{pct(r, 0)}</span> "
                                   f"<span style='color:{MUTED}'>· {a:,.0f} approvals, {pct(c, 0)} to one employee</span>" for m, st, r, a, c in d['managers']), 14)
     subject = f"Employees to review first · week of {d['week']}"
-    pre = f"{n} at priority 1 · {d['region']}"
+    pre = f"{n} at P1 High · {d['region']}"
     return subject, _shell(pre, f"Review list · {d['week']}", headline, body, 'Open the Risk dashboard', link,
-                           'The risk ranks who to look at first; it is not proof of fraud. Read the expedient and talk with the employee before acting.')
+                           PRIO_LINE + '<br>The risk ranks who to look at first; it is not proof of fraud. Read the expedient and talk with the employee before acting.')
 
 
 # --------------------------------------------------------------------------- upper management
@@ -157,8 +161,8 @@ def upper_management(d, link='#'):
         body += _section('Where to look')
         top = max(p for _, p in d['places'])
         for st, p in d['places']:
-            body += _bar(st, p, top * 1.25, RED, f"{p} at priority 1")
+            body += _bar(st, p, top * 1.25, RED, f"{p} at P1 High")
     subject = f"Week summary · {d['week']}"
     pre = f"Sales {s_txt.split(' vs')[0]} · {d['p1']} employees to review"
     return subject, _shell(pre, f"Week summary · {d['week']}", headline, body, 'Open the dashboards', link,
-                           'No individual names: regional managers run the reviews.')
+                           PRIO_LINE + '<br>No individual names: regional managers run the reviews.')

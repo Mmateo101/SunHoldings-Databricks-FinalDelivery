@@ -27,10 +27,10 @@ detail (bottom right). Grey for context, one colour for the focus, values writte
 
 | | Final tables | Dashboards | Thursday email | Expedient |
 |---|---|---|---|---|
-| **Store managers** | no access | General · their store | *Your week*: sales vs last week | no access |
-| **Regional managers** | their restaurants (`v_regional_*`) | General + Risk · their restaurants | *Employees to review first* (top 6) | their employees |
-| **Upper management** | summary per restaurant (`v_upper_store_week`) | General + Risk · summary | *Week summary* | no access |
-| **Auditors & BI** | everything | everything | — | any employee |
+| **Store managers** | no access | no access | *Your week*: sales vs last week | no access |
+| **Regional managers** | their restaurants (`v_regional_*`) | General · their restaurants | *Employees to review first* (top 6) | their employees |
+| **Upper management** | everything | General + Risk · everything | *Week summary* | any employee |
+| **Auditors & BI** | everything | General + Risk · everything | — | any employee |
 
 ## Pipeline: bronze → silver → gold → final tables
 
@@ -60,7 +60,7 @@ One job runs it all every Wednesday at 22:00 (Monterrey), so the emails go out T
 **`employee_risk_week`** · 34,256 rows (employee × restaurant × week, 18 weeks). Columns, in order: keys
 (`week_start`, `employee_id`, `location_id`, `days_worked`), volume (`checks`, `sales`), the six signals with every numerator and
 denominator (discount, cash or no tip, card tip, full comps, discount + void, voids), then the model output: `store_discount_share`,
-`trend_status` (time series against their own history), `priority` (1 high · 2 medium · 3 watch), `reasons` in plain words,
+`trend_status` (time series against their own history), `priority` (see *Priorities* below), `reasons` in plain words,
 `risk_percentile`, and **`risk_probability`** = P(policy violation this week | evidence), from the weekly Bayesian model.
 The model needs 4 training weeks per restaurant, so the first weeks have metrics and no risk.
 
@@ -74,6 +74,23 @@ percentile is 0) *high* means above twice the peer rate; without this rule every
 
 The weights are reasonable assumptions, not fitted on confirmed cases (none exist yet). **The probability ranks who to review first; it is
 not proof of fraud.**
+
+### Priorities and the risk number (same definitions in every product)
+
+**Risk** = P(fraud | data) for one employee in one week. Everyone starts at **3 %** (our prior: how common fraud is before looking at the
+week). The week's measures move it: in the week of Aug 13 the typical employee ended at **2.3 %**, **53 of 1,727** ended above 50 %, and the
+highest at **98 %**. Next week starts from this week's result (Markov memory), not from 3 % again.
+
+**Priority** uses the employee's place in the week's risk ranking plus their trend against their own history:
+
+| Priority | Rule | Week of Aug 13 |
+|---|---|---|
+| **P1 · High** · review first | top 5 % of the week **and** rising or spiking against their own history | 21 |
+| **P2 · Medium** · review next | top 5 % but stable or falling, **or** rising against their own history while outside the top 5 % | 116 |
+| **P3 · Low** · watch | between the top 5 % and top 10 %, **or** a one-week spike outside the top 5 % | 104 |
+| no priority | everyone else | ~1,500 |
+
+(The rule was read from the data: every row of `employee_risk_week` in that week follows it.)
 
 ### Run it
 
