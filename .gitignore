@@ -4,3 +4,4 @@ __pycache__/
 shared/_cache/
 shared/data.json
 .databricks/
+CLAUDE.md
