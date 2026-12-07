@@ -1,0 +1,33 @@
+table 'Week picker'
+	lineageTag: f46145af-318e-5d14-bbb7-95fe6ca86d72
+
+	column 'Week start'
+		dataType: dateTime
+		isHidden
+		formatString: mmm d, yyyy
+		lineageTag: 27a27d56-2f30-52a6-8113-3d9b3c60b6c1
+		summarizeBy: none
+		sourceColumn: [Week start]
+
+	column Week
+		dataType: string
+		lineageTag: aa6ed20b-5cbe-5fe4-b98e-9c794b2853ba
+		summarizeBy: none
+		sourceColumn: [Week]
+		sortByColumn: 'Week order'
+
+	column 'Week order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e19496ea-8bbf-5feb-87e0-c42986597023
+		summarizeBy: none
+		sourceColumn: [Week order]
+
+	partition 'Week picker' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( Week,
+				    "Week start", Week[week_start],
+				    "Week", Week[Week (Thu–Wed)] & IF ( Week[Partial week], " (partial)", "" ),
+				    "Week order", - INT ( Week[week_start] ) )

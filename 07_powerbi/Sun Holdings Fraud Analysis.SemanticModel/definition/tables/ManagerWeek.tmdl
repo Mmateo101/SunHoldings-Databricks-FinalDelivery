@@ -1,0 +1,272 @@
+table ManagerWeek
+	lineageTag: 6b273390-7678-5c3d-b87b-e86a4468853e
+
+	column week_start
+		dataType: dateTime
+		isHidden
+		lineageTag: 4f04353b-f384-5a33-bb84-52c35165e669
+		summarizeBy: none
+		sourceColumn: week_start
+
+	column manager_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e303cff8-cfab-5e3d-b34a-b49fe6526c18
+		summarizeBy: none
+		sourceColumn: manager_id
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d353b70a-ccfc-5cdc-b52e-58d14959ae4b
+		summarizeBy: none
+		sourceColumn: location_id
+
+	column Approvals
+		dataType: int64
+		formatString: #,0
+		lineageTag: ed6fa605-2b14-57ac-9cd5-9b260031d265
+		summarizeBy: none
+		sourceColumn: Approvals
+
+	column 'Approved amount'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: c9fee946-4603-5b35-a8ca-e3e161e80a6b
+		summarizeBy: none
+		sourceColumn: Approved amount
+
+	column 'Employees approved'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 495e3b8d-610d-5f1e-80ad-3b72717c2038
+		summarizeBy: none
+		sourceColumn: Employees approved
+
+	column 'Own approvals share'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: b2ad68ed-0412-5771-9191-4779d31fdbc9
+		summarizeBy: none
+		sourceColumn: Own approvals share
+
+	column 'Share to one employee'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: c1b6fdb0-8e4c-5998-9956-e56f782699cc
+		summarizeBy: none
+		sourceColumn: Share to one employee
+
+	column 'Voids per 100 checks'
+		dataType: double
+		formatString: 0.00
+		lineageTag: f76ee75a-8bfc-551d-99fd-b1e1ad10c5d6
+		summarizeBy: none
+		sourceColumn: Voids per 100 checks
+
+	column h_approvals
+		dataType: double
+		isHidden
+		lineageTag: bb3d66ea-ecbf-52f3-bce9-a168112a9fcf
+		summarizeBy: none
+		sourceColumn: h_approvals
+
+	column h_self_approval
+		dataType: double
+		isHidden
+		lineageTag: 716ffde4-b69d-51a0-a8cb-cb5f460c22ec
+		summarizeBy: none
+		sourceColumn: h_self_approval
+
+	column h_concentration
+		dataType: double
+		isHidden
+		lineageTag: 62ed34b6-b35f-536b-8c7c-7895e43f6c0c
+		summarizeBy: none
+		sourceColumn: h_concentration
+
+	column h_voids
+		dataType: double
+		isHidden
+		lineageTag: 31373857-e519-5976-83ab-5d47bffdebb3
+		summarizeBy: none
+		sourceColumn: h_voids
+
+	column 'Manager risk'
+		dataType: double
+		formatString: 0%
+		lineageTag: 5ce77eb8-b520-5eda-8030-5c1246f35434
+		summarizeBy: none
+		sourceColumn: Manager risk
+
+	column 'High signals'
+		dataType: int64
+		formatString: 0
+		lineageTag: 47a06280-32de-520d-90cb-7d522f73fc85
+		summarizeBy: none
+		sourceColumn: High signals
+
+	measure 'Unusual managers' = COALESCE ( CALCULATE ( COUNTROWS ( ManagerWeek ), KEEPFILTERS ( ManagerWeek[High signals] >= 3 ) ), 0 )
+		formatString: #,0
+		displayFolder: Risk · Managers
+		lineageTag: 276d62f2-33c7-5a91-a438-a7b1f4ea3f64
+
+	measure 'Unusual managers (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( [Unusual managers], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: Risk · Managers
+		lineageTag: 1182cfdb-0d85-50a8-9544-28dfd74c8cd5
+
+	measure 'Unusual managers (last week)' =
+			VAR w = [Selected risk week] - 7
+			RETURN CALCULATE ( [Unusual managers], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: Risk · Managers
+		lineageTag: b3423992-46fd-5313-bf22-5abbf9c1e67a
+
+	measure 'Unusual managers (change)' =
+			VAR c = COALESCE ( [Unusual managers (week)], 0 )
+			VAR p = COALESCE ( [Unusual managers (last week)], 0 )
+			RETURN IF ( c = p, "= same as last week", IF ( c > p, "▲ ", "▼ " ) & FORMAT ( ABS ( c - p ), "#,0" ) & " vs last week" )
+		displayFolder: Risk · Managers
+		lineageTag: aeb12caa-1f8b-5c6b-8e8e-2a72b63528d2
+
+	measure 'Unusual managers (rule)' = "3+ of 4 signals high · " & [Unusual managers (change)]
+		displayFolder: Risk · Managers
+		lineageTag: f73c5009-4998-5e3c-b998-695cba572393
+
+	measure 'Managers scored' = COALESCE ( CALCULATE ( COUNTROWS ( ManagerWeek ), KEEPFILTERS ( NOT ISBLANK ( ManagerWeek[Manager risk] ) ) ), 0 )
+		formatString: #,0
+		displayFolder: Risk · Managers
+		lineageTag: 76039a09-6abd-5935-b982-cd241769d50f
+
+	measure 'Managers scored (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( [Managers scored], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: Risk · Managers
+		lineageTag: 004f6df4-b0fb-598c-beb6-e8a04eb71357
+
+	measure 'Manager approvals' = CALCULATE ( SUM ( ManagerWeek[Approvals] ), KEEPFILTERS ( NOT ISBLANK ( ManagerWeek[Manager risk] ) ) )
+		formatString: #,0
+		displayFolder: Risk · Managers
+		lineageTag: 2c1b431f-e857-58c5-bff6-f3faa7700d8f
+
+	measure 'Manager approved amount' = CALCULATE ( SUM ( ManagerWeek[Approved amount] ), KEEPFILTERS ( NOT ISBLANK ( ManagerWeek[Manager risk] ) ) )
+		formatString: \$#,0
+		displayFolder: Risk · Managers
+		lineageTag: 4fbd19f5-99eb-5653-9781-37c2f928b862
+
+	measure 'Approvals by unusual managers (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( CALCULATE ( [Manager approvals], KEEPFILTERS ( ManagerWeek[High signals] >= 3 ) ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: Risk · Managers
+		lineageTag: e76573fe-c7c3-5301-984a-e1d4f84c0d0e
+
+	measure 'Approvals by everyone else (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( [Manager approvals], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) ) - COALESCE ( [Approvals by unusual managers (week)], 0 )
+		formatString: #,0
+		displayFolder: Risk · Managers
+		lineageTag: 45308508-e51c-5fa2-8246-46ace40fc370
+
+	measure 'Discounts approved (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( [Manager approved amount], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: \$#,0
+		displayFolder: Risk · Managers
+		lineageTag: 665aea65-2bf4-5937-8540-3363f3fe1d75
+
+	measure 'Approvals (text)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( FORMAT ( [Manager approvals], "#,0" ) & " approvals", REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		displayFolder: Risk · Managers
+		lineageTag: e2c320c6-2743-5ab5-b6f5-1ea551797869
+
+	measure 'Manager risk (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( MAX ( ManagerWeek[Manager risk] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0%
+		displayFolder: Risk · Managers
+		lineageTag: 0070a2d3-ad76-5d72-ad4d-4b29d9364a83
+
+	measure 'Top 10 manager risk (week)' =
+			VAR v = [Manager risk (week)]
+			VAR r = RANKX ( ALLSELECTED ( Manager[Manager] ), [Manager risk (week)], , DESC )
+			RETURN IF ( NOT ISBLANK ( v ) && r <= 10, v )
+		formatString: 0%
+		displayFolder: Risk · Managers
+		lineageTag: 324edda2-ac96-5429-aa1f-0a7bec109677
+
+	measure 'High signals (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( MAX ( ManagerWeek[High signals] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0
+		displayFolder: Risk · Managers
+		lineageTag: 7440921a-3d88-5c0d-97c6-fd37adea168a
+
+	measure 'Approvals of the manager (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( SUM ( ManagerWeek[Approvals] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: Risk · Managers
+		lineageTag: 09fd272b-8864-52cd-8538-79aaafe8f690
+
+	measure 'Share to one employee (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( MAX ( ManagerWeek[Share to one employee] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0%
+		displayFolder: Risk · Managers
+		lineageTag: ceeff5c2-9d3d-54de-9cdd-33b6ea33b0e3
+
+	measure 'Own approvals share (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( MAX ( ManagerWeek[Own approvals share] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0%
+		displayFolder: Risk · Managers
+		lineageTag: d49c2ebf-7c93-5672-a771-98f11969f3c6
+
+	measure 'Manager bar colour' = IF ( [High signals (week)] >= 3, "#B23A2E", "#C9C0B7" )
+		displayFolder: Formatting
+		lineageTag: eaa1ca70-e5a7-5726-b97c-b4ab992fc01d
+
+	measure 'Unusual managers with the signal (week)' =
+			VAR k = SELECTEDVALUE ( 'Manager signal'[Signal key] )
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( COUNTROWS ( FILTER ( ManagerWeek, ManagerWeek[High signals] >= 3
+			    && SWITCH ( k, 1, ManagerWeek[h_approvals], 2, ManagerWeek[h_self_approval], 3, ManagerWeek[h_concentration], 4, ManagerWeek[h_voids] ) >= 0.5 ) ) + 0, REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: Risk · Managers
+		lineageTag: 896a2d73-fc97-5c0d-9577-e9e76e8615ad
+
+	measure 'Unusual managers at focus (week)' =
+			VAR f = [Focus risk restaurant id]
+			RETURN CALCULATE ( [Unusual managers (week)], REMOVEFILTERS ( Store ), Store[location_id] = f )
+		formatString: #,0
+		displayFolder: Risk · Restaurants
+		lineageTag: a6c33588-2be6-518d-bfba-1367d8ec38af
+
+	measure 'Unusual managers at focus (text)' = "at " & [Focus risk restaurant] & " · 3+ of 4 signals high"
+		displayFolder: Risk · Restaurants
+		lineageTag: f4ee667a-ac16-5429-8846-3db922c9cf05
+
+	partition ManagerWeek = m
+		mode: import
+		source =
+				let
+				    // <final schema>.manager_risk_week: one row per manager, restaurant and week, with the evidence of each signal
+				    Sql = Text.Replace(Text.Replace(Text.Replace("SELECT week_start, manager_id, location_id, approved_uses, CAST(approved_amount AS DOUBLE) AS approved_amount, approved_employees,#(lf)  self_approval_ratio, concentration_ratio, approved_voids_per_100_checks,#(lf)  h_approvals, h_self_approval, h_concentration, h_voids, risk_probability,#(lf)  CAST(coalesce(h_approvals, 0) >= 0.5 AS INT) + CAST(coalesce(h_self_approval, 0) >= 0.5 AS INT)#(lf)    + CAST(coalesce(h_concentration, 0) >= 0.5 AS INT) + CAST(coalesce(h_voids, 0) >= 0.5 AS INT) AS high_signals#(lf)FROM {cat}.{final}.manager_risk_week", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\ManagerWeek.parquet")),
+				    Selected = Table.SelectColumns(Source, {"week_start", "manager_id", "location_id", "approved_uses", "approved_amount", "approved_employees", "self_approval_ratio", "concentration_ratio", "approved_voids_per_100_checks", "h_approvals", "h_self_approval", "h_concentration", "h_voids", "risk_probability", "high_signals"}),
+				    Renamed = Table.RenameColumns(Selected, {{"approved_uses", "Approvals"}, {"approved_amount", "Approved amount"}, {"approved_employees", "Employees approved"}, {"self_approval_ratio", "Own approvals share"}, {"concentration_ratio", "Share to one employee"}, {"approved_voids_per_100_checks", "Voids per 100 checks"}, {"risk_probability", "Manager risk"}, {"high_signals", "High signals"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"week_start", type date}, {"manager_id", Int64.Type}, {"location_id", Int64.Type}, {"Approvals", Int64.Type}, {"Approved amount", type number}, {"Employees approved", Int64.Type}, {"Own approvals share", type number}, {"Share to one employee", type number}, {"Voids per 100 checks", type number}, {"h_approvals", type number}, {"h_self_approval", type number}, {"h_concentration", type number}, {"h_voids", type number}, {"Manager risk", type number}, {"High signals", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

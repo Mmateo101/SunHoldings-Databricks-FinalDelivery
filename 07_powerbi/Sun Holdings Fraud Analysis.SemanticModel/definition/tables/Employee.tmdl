@@ -1,0 +1,37 @@
+table Employee
+	lineageTag: 2e6757b8-0158-5da2-a77c-1e434e7ef14b
+
+	column employee_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c598f95e-e666-5f82-950d-31c99de38b79
+		summarizeBy: none
+		sourceColumn: employee_id
+
+	column Employee
+		dataType: string
+		lineageTag: 69cda73d-68dc-5188-bbe8-2da2c07c620b
+		summarizeBy: none
+		sourceColumn: Employee
+
+	measure 'Selected employee' = IF ( HASONEVALUE ( Employee[Employee] ), VALUES ( Employee[Employee] ) & " · risk in the week of " & FORMAT ( [Selected risk week], "mmm d" ), "Pick one employee" )
+		displayFolder: Expedient
+		lineageTag: bffecbbe-57ef-5087-a2fb-795757ceb2b2
+
+	partition Employee = m
+		mode: import
+		source =
+				let
+				    // employees of employee_risk_week, anonymized as E-0001.. (same rule as build_data.py)
+				    Sql = Text.Replace(Text.Replace(Text.Replace("SELECT employee_id,#(lf)  concat('E-', lpad(CAST(row_number() OVER (ORDER BY sha2(concat('stack-overflow-final', CAST(employee_id AS STRING)), 256)) AS STRING), 4, '0')) AS employee#(lf)FROM (SELECT DISTINCT employee_id FROM {cat}.{final}.employee_risk_week)", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\Employee.parquet")),
+				    Selected = Table.SelectColumns(Source, {"employee_id", "employee"}),
+				    Renamed = Table.RenameColumns(Selected, {{"employee", "Employee"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"employee_id", Int64.Type}, {"Employee", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,123 @@
+table Signals
+	lineageTag: b0489c42-aa6d-5951-8620-cadf5ee5abae
+
+	column week_start
+		dataType: dateTime
+		isHidden
+		lineageTag: 4f04353b-f384-5a33-bb84-52c35165e669
+		summarizeBy: none
+		sourceColumn: week_start
+
+	column employee_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c598f95e-e666-5f82-950d-31c99de38b79
+		summarizeBy: none
+		sourceColumn: employee_id
+
+	column indicator
+		dataType: string
+		isHidden
+		lineageTag: 0d172050-b7c5-57f2-a516-552053e05a6c
+		summarizeBy: none
+		sourceColumn: indicator
+
+	column Signal
+		dataType: string
+		lineageTag: c3d410f9-b80a-588e-b4a1-4a80d381c260
+		summarizeBy: none
+		sourceColumn: Signal
+
+	column Observed
+		dataType: double
+		formatString: #,0
+		lineageTag: 80d7a585-3625-5fdd-8196-66af269677b1
+		summarizeBy: none
+		sourceColumn: Observed
+
+	column Expected
+		dataType: double
+		formatString: 0.00
+		lineageTag: 026db5c9-f915-5e24-957b-80c410cbc045
+		summarizeBy: none
+		sourceColumn: Expected
+
+	column times_usual
+		dataType: double
+		isHidden
+		lineageTag: 5730dd63-bc5d-55e0-9020-adefcd55d5ef
+		summarizeBy: none
+		sourceColumn: times_usual
+
+	measure 'Listed employees with the signal (week)' =
+			VAR w = [Selected risk week]
+			VAR emps = CALCULATETABLE ( VALUES ( EmployeeWeek[employee_id] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ), KEEPFILTERS ( NOT ISBLANK ( EmployeeWeek[priority] ) ) )
+			RETURN COALESCE ( CALCULATE ( DISTINCTCOUNT ( Signals[employee_id] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ),
+			    KEEPFILTERS ( Signals[times_usual] >= 2 ), TREATAS ( emps, Signals[employee_id] ) ), 0 )
+		formatString: #,0
+		displayFolder: Risk · Employees
+		lineageTag: 65baaf77-b56f-5232-9ec7-82b5840bf988
+
+	measure 'Most common signal' =
+			VAR t = ADDCOLUMNS ( ALL ( Signals[Signal] ), "@n", [Listed employees with the signal (week)] )
+			VAR top = TOPN ( 1, t, [@n], DESC )
+			RETURN MAXX ( top, [@n] )
+		formatString: #,0
+		displayFolder: Risk · Employees
+		lineageTag: 98134130-7893-52c0-8d73-95df7be60203
+
+	measure 'Most common signal (text)' =
+			VAR t = ADDCOLUMNS ( ALL ( Signals[Signal] ), "@n", [Listed employees with the signal (week)] )
+			VAR top = TOPN ( 1, t, [@n], DESC )
+			RETURN LOWER ( MAXX ( top, Signals[Signal] ) ) & " ≥ 2× usual"
+		displayFolder: Risk · Employees
+		lineageTag: 267c830f-98c1-5437-a1f9-a192e7059a91
+
+	measure 'Signal bar colour' =
+			VAR r = RANKX ( ALLSELECTED ( Signals[Signal] ), [Listed employees with the signal (week)], , DESC )
+			RETURN IF ( r = 1, "#B23A2E", "#C9C0B7" )
+		displayFolder: Formatting
+		lineageTag: 70c75d7b-8a36-59e7-8fb3-e5e803d2cd06
+
+	measure 'Times usual (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( MAX ( Signals[times_usual] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0.00"×"
+		displayFolder: Expedient
+		lineageTag: 89f007a2-39f7-5e1e-ad6f-e2ac45277cb6
+
+	measure 'Observed (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( MAX ( Signals[Observed] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: Expedient
+		lineageTag: d2871404-b98a-5f22-9db3-5c72c19766ef
+
+	measure 'Expected (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( MAX ( Signals[Expected] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0.00
+		displayFolder: Expedient
+		lineageTag: aac0da13-d726-5d16-9952-fdcb38204e6b
+
+	measure 'Signal colour (week)' = IF ( [Times usual (week)] >= 2, "#B23A2E", "#C9C0B7" )
+		displayFolder: Formatting
+		lineageTag: d3b91841-b0cd-5163-afc0-4d8f3fe39395
+
+	partition Signals = m
+		mode: import
+		source =
+				let
+				    // semantic.review_signals (period_weeks = 1): each signal of the week against the employee's usual level
+				    Sql = Text.Replace(Text.Replace(Text.Replace("SELECT week_start, employee_id, indicator,#(lf)  CASE indicator WHEN 'Checks with a discount and a void' THEN 'Discount + void on one check' WHEN 'Discounts' THEN 'Discounts on many checks'#(lf)       ELSE indicator END AS signal,#(lf)  CAST(observed AS DOUBLE) AS observed, CAST(expected AS DOUBLE) AS expected, CAST(times_usual AS DOUBLE) AS times_usual#(lf)FROM {cat}.semantic.review_signals WHERE period_weeks = 1", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\Signals.parquet")),
+				    Selected = Table.SelectColumns(Source, {"week_start", "employee_id", "indicator", "signal", "observed", "expected", "times_usual"}),
+				    Renamed = Table.RenameColumns(Selected, {{"signal", "Signal"}, {"observed", "Observed"}, {"expected", "Expected"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"week_start", type date}, {"employee_id", Int64.Type}, {"indicator", type text}, {"Signal", type text}, {"Observed", type number}, {"Expected", type number}, {"times_usual", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,49 @@
+table Channel
+	lineageTag: c916c76b-41e5-5e83-9834-c124eae21b17
+
+	column revenue_center_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c94c0532-ed4e-561b-bbdb-7ab3f1592438
+		summarizeBy: none
+		sourceColumn: revenue_center_id
+
+	column 'Revenue center'
+		dataType: string
+		lineageTag: beb67147-9bb2-5042-94f4-60e2f580f6f0
+		summarizeBy: none
+		sourceColumn: Revenue center
+
+	column Door
+		dataType: string
+		lineageTag: 0fa20a7e-18a3-5051-a669-6634d21567ad
+		summarizeBy: none
+		sourceColumn: Door
+		sortByColumn: 'Door order'
+
+	column 'Door order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 07e6ff99-8242-5506-ba3d-b2902476431f
+		summarizeBy: none
+		sourceColumn: Door order
+
+	partition Channel = m
+		mode: import
+		source =
+				let
+				    // silver.revenue_centers: revenue-center grouping of the General dashboard, and the 3 "doors" of the Sales strip
+				    Sql = Text.Replace(Text.Replace(Text.Replace("SELECT r.revenue_center_id, CASE WHEN r.revenue_center_name = 'In-Store' THEN 'In-Store'#(lf)         WHEN r.revenue_center_name = 'To Go' THEN 'To Go'#(lf)         WHEN r.revenue_center_name IN ('Online', 'Online AS') OR r.revenue_center_name LIKE 'Olo%' THEN 'Online'#(lf)         WHEN r.revenue_center_name = 'Door Dash' THEN 'DoorDash'#(lf)         WHEN r.revenue_center_name = 'Uber Eats' THEN 'Uber Eats'#(lf)         ELSE 'Other delivery & catering' END AS revenue_center,#(lf)  CASE WHEN r.revenue_center_name = 'In-Store' THEN 'In-store' WHEN r.revenue_center_name = 'To Go' THEN 'To go'#(lf)       ELSE 'Delivery & online' END AS door#(lf)FROM {cat}.silver.revenue_centers r", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\Channel.parquet")),
+				    Selected = Table.SelectColumns(Source, {"revenue_center_id", "revenue_center", "door"}),
+				    Renamed = Table.RenameColumns(Selected, {{"revenue_center", "Revenue center"}, {"door", "Door"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"revenue_center_id", Int64.Type}, {"Revenue center", type text}, {"Door", type text}}),
+				    Result = Table.AddColumn(Typed, "Door order", each List.PositionOf({"In-store", "To go", "Delivery & online"}, [Door]), Int64.Type)
+				in
+				    Result
+
+	annotation PBI_ResultType = Table

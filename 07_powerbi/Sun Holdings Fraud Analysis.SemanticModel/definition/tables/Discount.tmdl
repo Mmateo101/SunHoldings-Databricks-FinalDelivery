@@ -1,0 +1,39 @@
+table Discount
+	lineageTag: ddd38b2a-5413-509c-a152-e3540b50744a
+
+	column discount_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2703b1e6-76fb-5fab-abf4-30b77e976350
+		summarizeBy: none
+		sourceColumn: discount_id
+
+	column Code
+		dataType: string
+		lineageTag: ace99d8e-e4d2-5cb9-806b-c8d0312fdcf3
+		summarizeBy: none
+		sourceColumn: Code
+
+	column Level
+		dataType: string
+		lineageTag: 26a497c4-3fa6-5b33-94d1-00743c79dd33
+		summarizeBy: none
+		sourceColumn: Level
+
+	partition Discount = m
+		mode: import
+		source =
+				let
+				    // semantic.dim_discount
+				    Sql = Text.Replace(Text.Replace(Text.Replace("SELECT discount_id, discount_name, CASE WHEN lower(discount_level) = 'check' THEN 'Whole check' ELSE 'One item' END AS level FROM {cat}.semantic.dim_discount", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\Discount.parquet")),
+				    Selected = Table.SelectColumns(Source, {"discount_id", "discount_name", "level"}),
+				    Renamed = Table.RenameColumns(Selected, {{"discount_name", "Code"}, {"level", "Level"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"discount_id", Int64.Type}, {"Code", type text}, {"Level", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

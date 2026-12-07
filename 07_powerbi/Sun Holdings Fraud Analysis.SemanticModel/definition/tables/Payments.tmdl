@@ -1,0 +1,115 @@
+table Payments
+	lineageTag: 57c52c54-14f4-5e42-878d-43819ad92fe3
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d353b70a-ccfc-5cdc-b52e-58d14959ae4b
+		summarizeBy: none
+		sourceColumn: location_id
+
+	column business_date
+		dataType: dateTime
+		isHidden
+		lineageTag: dd8e25d6-c6da-5146-96b7-ac7ff74597da
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column 'How the check was paid'
+		dataType: string
+		lineageTag: 508d02e7-7d39-52ef-ba7f-9d5415d4de82
+		summarizeBy: none
+		sourceColumn: How the check was paid
+		sortByColumn: 'Outcome order'
+
+	column payments
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cb788423-1bed-5573-9ca2-c81c45d2c5ae
+		summarizeBy: none
+		sourceColumn: payments
+
+	column rate_tips
+		dataType: double
+		isHidden
+		lineageTag: 0fe3329e-8544-537e-a3e6-7fad533879c5
+		summarizeBy: none
+		sourceColumn: rate_tips
+
+	column rate_billed
+		dataType: double
+		isHidden
+		lineageTag: a4f09ff1-aadf-5362-a0d4-0f87e3454cf9
+		summarizeBy: none
+		sourceColumn: rate_billed
+
+	column 'Outcome order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 25456d83-7b26-5650-800e-cb8353d8414f
+		summarizeBy: none
+		sourceColumn: Outcome order
+
+	measure 'Card tip rate' = DIVIDE ( SUM ( Payments[rate_tips] ), SUM ( Payments[rate_billed] ) )
+		formatString: 0.0%
+		displayFolder: General · Tips & voids
+		lineageTag: 20589a4a-039c-516f-9b8f-7b43ab9a419c
+
+	measure 'Card tip rate (week)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( [Card tip rate], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0.0%
+		displayFolder: General · Tips & voids
+		lineageTag: 7507fb18-8995-5f80-8152-1777b970112d
+
+	measure 'Card tip rate (last week)' =
+			VAR w = [Selected week] - 7
+			RETURN CALCULATE ( [Card tip rate], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0.0%
+		displayFolder: General · Tips & voids
+		lineageTag: 4fffd56a-f4ae-5b6e-8cdb-23b54a1f6a61
+
+	measure 'Card tip rate (change)' =
+			VAR c = [Card tip rate (week)]
+			VAR p = [Card tip rate (last week)]
+			RETURN IF ( ISBLANK ( p ) || p = 0, "no data last week", IF ( c >= p, "▲ ", "▼ " ) & FORMAT ( ABS ( c - p ) * 100, "0.0" ) & " pts vs last week" )
+		displayFolder: General · Tips & voids
+		lineageTag: 1820b349-1ccb-5938-bc0b-fd9e94cc03fc
+
+	measure 'Card tip rate (full weeks)' = IF ( SELECTEDVALUE ( Week[Partial week] ), BLANK (), [Card tip rate] )
+		formatString: 0.0%
+		displayFolder: General · Tips & voids
+		lineageTag: bbb20e3a-9c17-5ba4-ad58-ce02a4e7e70b
+
+	measure 'Payments counted' = SUM ( Payments[payments] )
+		formatString: #,0
+		displayFolder: General · Tips & voids
+		lineageTag: 93dbeae6-4a95-5694-b9b1-0e559591af1f
+
+	measure 'Payments counted (week)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( [Payments counted], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: General · Tips & voids
+		lineageTag: 722f15cd-1021-533d-b504-5561a9c6a706
+
+	partition Payments = m
+		mode: import
+		source =
+				let
+				    // silver.payments + silver.checks: tips on card, Olo and gift card, and how each check ended (General: Tips & voids)
+				    Sql = Text.Replace(Text.Replace(Text.Replace("WITH base AS (#(lf)  SELECT p.location_id, p.business_date, p.tip, p.amount,#(lf)    (p.is_credit_card OR upper(p.payment_type) LIKE 'OLO%' OR p.payment_type = 'GIFT CARD') AS tip_tender,#(lf)    max(CASE WHEN p.payment_type = 'CASH' THEN 1 ELSE 0 END) OVER (PARTITION BY p.location_id, p.business_date, p.check_id) = 1 AS check_has_cash,#(lf)    sum(CASE WHEN p.is_credit_card OR upper(p.payment_type) LIKE 'OLO%' OR p.payment_type = 'GIFT CARD' THEN p.tip ELSE 0 END)#(lf)      OVER (PARTITION BY p.location_id, p.business_date, p.check_id) AS check_card_tip,#(lf)    max(CASE WHEN p.is_credit_card OR upper(p.payment_type) LIKE 'OLO%' OR p.payment_type = 'GIFT CARD' THEN 1 ELSE 0 END)#(lf)      OVER (PARTITION BY p.location_id, p.business_date, p.check_id) = 1 AS check_has_tip_tender#(lf)  FROM {cat}.silver.payments p#(lf)  WHERE p.payment_type <> 'GC Sold'#(lf))#(lf)SELECT location_id, business_date,#(lf)  CASE WHEN check_card_tip > 0 THEN 'Card, tip left'#(lf)       WHEN check_has_cash THEN 'Cash'#(lf)       WHEN check_has_tip_tender THEN 'Card, no tip'#(lf)       ELSE 'Delivery / other' END AS tip_outcome,#(lf)  count(*) AS payments,#(lf)  CAST(sum(CASE WHEN tip_tender THEN tip ELSE 0 END) AS DOUBLE) AS rate_tips,#(lf)  CAST(sum(CASE WHEN tip_tender THEN amount - tip ELSE 0 END) AS DOUBLE) AS rate_billed#(lf)FROM base#(lf)GROUP BY ALL", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\Payments.parquet")),
+				    Selected = Table.SelectColumns(Source, {"location_id", "business_date", "tip_outcome", "payments", "rate_tips", "rate_billed"}),
+				    Renamed = Table.RenameColumns(Selected, {{"tip_outcome", "How the check was paid"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"location_id", Int64.Type}, {"business_date", type date}, {"How the check was paid", type text}, {"payments", Int64.Type}, {"rate_tips", type number}, {"rate_billed", type number}}),
+				    Result = Table.AddColumn(Typed, "Outcome order", each List.PositionOf({"Card, tip left", "Card, no tip", "Cash", "Delivery / other"}, [How the check was paid]), Int64.Type)
+				in
+				    Result
+
+	annotation PBI_ResultType = Table

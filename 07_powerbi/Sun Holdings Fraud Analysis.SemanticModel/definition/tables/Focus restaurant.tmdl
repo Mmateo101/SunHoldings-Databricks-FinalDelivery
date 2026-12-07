@@ -1,0 +1,21 @@
+table 'Focus restaurant'
+	lineageTag: 4d1861b4-cab1-51f9-abf0-1c583619605d
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 40120097-63e5-52e2-9015-bb3a1ce668f8
+		summarizeBy: none
+		sourceColumn: [location_id]
+
+	column 'Focus restaurant name'
+		dataType: string
+		lineageTag: 77ea56a2-3fc4-51b4-9dce-a723ce677e04
+		summarizeBy: none
+		sourceColumn: [Focus restaurant name]
+
+	partition 'Focus restaurant' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( Store, "location_id", Store[location_id], "Focus restaurant name", Store[Restaurant] )

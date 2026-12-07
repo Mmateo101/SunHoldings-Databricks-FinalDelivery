@@ -1,0 +1,33 @@
+table Manager
+	lineageTag: 81997da5-c917-5ad4-8f01-27dca1b21bd8
+
+	column manager_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e303cff8-cfab-5e3d-b34a-b49fe6526c18
+		summarizeBy: none
+		sourceColumn: manager_id
+
+	column Manager
+		dataType: string
+		lineageTag: 25290003-f649-54e7-ac2a-20b16e55a4cc
+		summarizeBy: none
+		sourceColumn: Manager
+
+	partition Manager = m
+		mode: import
+		source =
+				let
+				    // managers of manager_risk_week, then managers that only appear in gold.discount_events; anonymized as M-001..
+				    Sql = Text.Replace(Text.Replace(Text.Replace("WITH a AS (SELECT DISTINCT manager_id, 0 AS grp FROM {cat}.{final}.manager_risk_week),#(lf)b AS (SELECT DISTINCT manager_id, 1 AS grp FROM {cat}.gold.discount_events#(lf)      WHERE manager_id IS NOT NULL AND discount_employee_id IS NOT NULL AND manager_id NOT IN (SELECT manager_id FROM a)),#(lf)u AS (SELECT * FROM a UNION ALL SELECT * FROM b)#(lf)SELECT manager_id,#(lf)  concat('M-', lpad(CAST(row_number() OVER (ORDER BY grp, sha2(concat('stack-overflow-final', CAST(manager_id AS STRING)), 256)) AS STRING), 3, '0')) AS manager#(lf)FROM u", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\Manager.parquet")),
+				    Selected = Table.SelectColumns(Source, {"manager_id", "manager"}),
+				    Renamed = Table.RenameColumns(Selected, {{"manager", "Manager"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"manager_id", Int64.Type}, {"Manager", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

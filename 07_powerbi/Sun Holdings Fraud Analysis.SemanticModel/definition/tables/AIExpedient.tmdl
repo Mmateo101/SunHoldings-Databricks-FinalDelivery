@@ -1,0 +1,46 @@
+table AIExpedient
+	lineageTag: a0697b33-41ec-5c1a-bda3-5e9cdcde045c
+
+	column week_start
+		dataType: dateTime
+		isHidden
+		lineageTag: 4f04353b-f384-5a33-bb84-52c35165e669
+		summarizeBy: none
+		sourceColumn: week_start
+
+	column employee_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c598f95e-e666-5f82-950d-31c99de38b79
+		summarizeBy: none
+		sourceColumn: employee_id
+
+	column 'AI summary'
+		dataType: string
+		lineageTag: f024023d-bb8a-5ae5-ab74-792ea06e37a5
+		summarizeBy: none
+		sourceColumn: AI summary
+
+	measure 'AI summary (week)' =
+			VAR w = [Selected risk week]
+			RETURN CALCULATE ( VAR t = MAX ( AIExpedient[AI summary] ) RETURN IF ( ISBLANK ( t ), "The AI summary is written for the top employees of each week.", t ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		displayFolder: Expedient
+		lineageTag: ea8a3159-ebb9-5af4-b147-184ebf333fd4
+
+	partition AIExpedient = m
+		mode: import
+		source =
+				let
+				    // AI expedients table (ai_query summaries for the top employees of each week)
+				    Sql = Text.Replace(Text.Replace(Text.Replace("SELECT week_start, employee_id, expedient FROM {ai}", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\AIExpedient.parquet")),
+				    Selected = Table.SelectColumns(Source, {"week_start", "employee_id", "expedient"}),
+				    Renamed = Table.RenameColumns(Selected, {{"expedient", "AI summary"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"week_start", type date}, {"employee_id", Int64.Type}, {"AI summary", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

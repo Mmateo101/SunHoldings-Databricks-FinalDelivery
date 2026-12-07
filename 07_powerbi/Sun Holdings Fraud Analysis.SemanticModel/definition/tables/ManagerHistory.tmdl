@@ -1,0 +1,99 @@
+table ManagerHistory
+	lineageTag: 54460c90-2174-50b3-ba9f-981a3da3cd80
+
+	column employee_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c598f95e-e666-5f82-950d-31c99de38b79
+		summarizeBy: none
+		sourceColumn: employee_id
+
+	column manager_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e303cff8-cfab-5e3d-b34a-b49fe6526c18
+		summarizeBy: none
+		sourceColumn: manager_id
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d353b70a-ccfc-5cdc-b52e-58d14959ae4b
+		summarizeBy: none
+		sourceColumn: location_id
+
+	column From
+		dataType: dateTime
+		formatString: mmm d
+		lineageTag: 6f8616fb-0e44-5c55-9ff2-442e6a4f9bce
+		summarizeBy: none
+		sourceColumn: From
+
+	column To
+		dataType: dateTime
+		formatString: mmm d
+		lineageTag: 420df1ce-a405-551e-b95b-7165b54c3bec
+		summarizeBy: none
+		sourceColumn: To
+
+	column approvals
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9a64872c-8b5b-5eca-8ad4-dca68c3090bd
+		summarizeBy: none
+		sourceColumn: approvals
+
+	column approvals_recent
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1d02a085-ac95-5bbf-bb9e-652ab913e052
+		summarizeBy: none
+		sourceColumn: approvals_recent
+
+	column 'Self-approved'
+		dataType: string
+		lineageTag: add8dd73-f601-5cb2-a6bb-ce2d82f8b350
+		summarizeBy: none
+		sourceColumn: Self-approved
+
+	measure 'Approvals by manager' = SUM ( ManagerHistory[approvals] )
+		formatString: #,0
+		displayFolder: Expedient
+		lineageTag: 4515eb0a-a797-5215-892f-7850a3d2e226
+
+	measure 'Current manager' =
+			VAR t = TOPN ( 1, ManagerHistory, ManagerHistory[approvals_recent], DESC, ManagerHistory[To], DESC )
+			VAR m = MAXX ( t, ManagerHistory[manager_id] )
+			RETURN IF ( ISBLANK ( m ), "—", LOOKUPVALUE ( Manager[Manager], Manager[manager_id], m ) )
+		displayFolder: Expedient
+		lineageTag: 3f84fcdf-0e22-5c61-96f6-cd858cec4248
+
+	measure 'Current manager (text)' =
+			VAR t = TOPN ( 1, ManagerHistory, ManagerHistory[approvals_recent], DESC, ManagerHistory[To], DESC )
+			VAR top = MAXX ( t, ManagerHistory[approvals_recent] )
+			VAR total = SUM ( ManagerHistory[approvals_recent] )
+			RETURN IF ( ISBLANK ( top ), "no approvals on record", FORMAT ( DIVIDE ( top, total ), "0%" ) & " of approvals, last 4 weeks" )
+		displayFolder: Expedient
+		lineageTag: 4fea5b61-1ba7-55fe-8f2e-56d77fcf9d62
+
+	partition ManagerHistory = m
+		mode: import
+		source =
+				let
+				    // gold.discount_events: who approved each employee's discounts, from when to when (no org chart exists in the data)
+				    Sql = Text.Replace(Text.Replace(Text.Replace("SELECT discount_employee_id AS employee_id, manager_id, location_id,#(lf)  min(business_date) AS first_date, max(business_date) AS last_date, count(*) AS approvals,#(lf)  count_if(business_date > date_sub(emax, 28)) AS approvals_recent,#(lf)  CASE WHEN manager_id = discount_employee_id THEN 'Yes' ELSE '' END AS self_approved#(lf)FROM (SELECT *, max(business_date) OVER (PARTITION BY discount_employee_id) AS emax FROM {cat}.gold.discount_events#(lf)      WHERE manager_id IS NOT NULL AND discount_employee_id IS NOT NULL)#(lf)GROUP BY 1, 2, 3", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\ManagerHistory.parquet")),
+				    Selected = Table.SelectColumns(Source, {"employee_id", "manager_id", "location_id", "first_date", "last_date", "approvals", "approvals_recent", "self_approved"}),
+				    Renamed = Table.RenameColumns(Selected, {{"first_date", "From"}, {"last_date", "To"}, {"self_approved", "Self-approved"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"employee_id", Int64.Type}, {"manager_id", Int64.Type}, {"location_id", Int64.Type}, {"From", type date}, {"To", type date}, {"approvals", Int64.Type}, {"approvals_recent", Int64.Type}, {"Self-approved", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

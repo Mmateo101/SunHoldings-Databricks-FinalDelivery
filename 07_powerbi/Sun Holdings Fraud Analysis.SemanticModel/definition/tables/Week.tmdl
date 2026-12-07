@@ -1,0 +1,91 @@
+table Week
+	lineageTag: 9d06f06a-f967-57c8-be9e-596b15b4bffd
+
+	column week_start
+		dataType: dateTime
+		isHidden
+		formatString: mmm d, yyyy
+		lineageTag: 4f04353b-f384-5a33-bb84-52c35165e669
+		summarizeBy: none
+		sourceColumn: week_start
+
+	column Week
+		dataType: string
+		lineageTag: e886bee4-11c9-53a9-9cb4-994e612755df
+		summarizeBy: none
+		sourceColumn: Week
+		sortByColumn: week_start
+
+	column 'Week (Thu–Wed)'
+		dataType: string
+		lineageTag: dfe997ff-b7ef-51d6-83d4-19f98fc7e0c6
+		summarizeBy: none
+		sourceColumn: Week (Thu–Wed)
+		sortByColumn: week_start
+
+	column 'Partial week'
+		dataType: boolean
+		lineageTag: 202c58f6-1dd9-540a-a34e-33963e926d49
+		summarizeBy: none
+		sourceColumn: Partial week
+
+	measure 'Latest full week' = CALCULATE ( MAX ( Week[week_start] ), REMOVEFILTERS ( Week ), Week[Partial week] = FALSE () )
+		formatString: mmm d, yyyy
+		displayFolder: Week
+		lineageTag: 4d3471ab-c66b-5547-bde3-e7d7d40d9425
+
+	measure 'Latest scored week' = CALCULATE ( MAX ( EmployeeWeek[week_start] ), ALL ( EmployeeWeek ), NOT ISBLANK ( EmployeeWeek[Risk] ) )
+		formatString: mmm d, yyyy
+		displayFolder: Week
+		lineageTag: bdd5c024-72ef-531e-ab1a-80e4b8dbeda3
+
+	measure 'Selected week' =
+			VAR p = SELECTEDVALUE ( 'Week picker'[Week start] )
+			RETURN IF ( ISBLANK ( p ), [Latest full week], p )
+		formatString: mmm d, yyyy
+		displayFolder: Week
+		lineageTag: 2b1fef11-6acb-5d42-84f9-86856aeeffc3
+
+	measure 'Selected risk week' =
+			VAR p = SELECTEDVALUE ( 'Week picker'[Week start] )
+			RETURN IF ( ISBLANK ( p ), [Latest scored week], p )
+		formatString: mmm d, yyyy
+		displayFolder: Week
+		lineageTag: 2a0881b6-c377-523b-b2cd-63b980888e72
+
+	measure 'Week shown' = "Week of " & FORMAT ( [Selected week], "mmm d" ) & " – " & FORMAT ( [Selected week] + 6, "mmm d" ) & " · changes vs the week before"
+		displayFolder: Week
+		lineageTag: fde95317-beb5-579a-927b-cb0b26d8bdf9
+
+	measure 'Risk week shown' = "Review week " & FORMAT ( [Selected risk week], "mmm d" ) & " – " & FORMAT ( [Selected risk week] + 6, "mmm d" )
+		displayFolder: Week
+		lineageTag: d12709ba-bdf0-5ea8-8baf-e11c605a3f06
+
+	measure 'Week bar colour' =
+			VAR w = SELECTEDVALUE ( Week[week_start] )
+			RETURN IF ( w = [Selected week], "#3A2F29", IF ( SELECTEDVALUE ( Week[Partial week] ), "#E6DDD3", "#C9C0B7" ) )
+		displayFolder: Formatting
+		lineageTag: 3a1e4d2e-c45c-5ec3-af0d-44c6c3a86905
+
+	measure 'Risk week bar colour' =
+			VAR w = SELECTEDVALUE ( Week[week_start] )
+			RETURN IF ( w = [Selected risk week], "#B23A2E", IF ( SELECTEDVALUE ( Week[Partial week] ), "#E6DDD3", "#C9C0B7" ) )
+		displayFolder: Formatting
+		lineageTag: 9948f065-3acd-5a72-9f42-2d3b8c27c155
+
+	partition Week = m
+		mode: import
+		source =
+				let
+				    // semantic.dim_date grouped by week (Thu-Wed). A week with fewer than 7 days in the period is partial
+				    Sql = Text.Replace(Text.Replace(Text.Replace("SELECT fraud_week_start AS week_start, date_format(fraud_week_start, 'MMM d') AS week_short,#(lf)  concat(date_format(fraud_week_start, 'MMM d'), '–', date_format(date_add(fraud_week_start, 6), 'MMM d')) AS week_label,#(lf)  count(*) < 7 AS is_partial#(lf)FROM {cat}.semantic.dim_date GROUP BY fraud_week_start", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\Week.parquet")),
+				    Selected = Table.SelectColumns(Source, {"week_start", "week_short", "week_label", "is_partial"}),
+				    Renamed = Table.RenameColumns(Selected, {{"week_short", "Week"}, {"week_label", "Week (Thu–Wed)"}, {"is_partial", "Partial week"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"week_start", type date}, {"Week", type text}, {"Week (Thu–Wed)", type text}, {"Partial week", type logical}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

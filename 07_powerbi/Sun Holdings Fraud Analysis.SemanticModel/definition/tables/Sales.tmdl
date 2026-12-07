@@ -1,0 +1,360 @@
+table Sales
+	lineageTag: 635f15c0-b51f-5f64-b149-d3977c690071
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d353b70a-ccfc-5cdc-b52e-58d14959ae4b
+		summarizeBy: none
+		sourceColumn: location_id
+
+	column business_date
+		dataType: dateTime
+		isHidden
+		lineageTag: dd8e25d6-c6da-5146-96b7-ac7ff74597da
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column revenue_center_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c94c0532-ed4e-561b-bbdb-7ab3f1592438
+		summarizeBy: none
+		sourceColumn: revenue_center_id
+
+	column hour
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8ef291c4-3518-5f3c-8308-ba58f09c94a4
+		summarizeBy: none
+		sourceColumn: hour
+
+	column check_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3c18c3f1-879d-5e29-b402-1bab83205353
+		summarizeBy: none
+		sourceColumn: check_count
+
+	column gross_sales
+		dataType: double
+		isHidden
+		lineageTag: 69d713a6-b635-5dd8-9d16-7116d3d795ce
+		summarizeBy: none
+		sourceColumn: gross_sales
+
+	column discount_amount
+		dataType: double
+		isHidden
+		lineageTag: a74cff60-885b-5eec-bb4c-82143c931e73
+		summarizeBy: none
+		sourceColumn: discount_amount
+
+	column discounted_checks
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 451e106b-891d-5501-a251-63033517bbe8
+		summarizeBy: none
+		sourceColumn: discounted_checks
+
+	measure 'Gross sales' = SUM ( Sales[gross_sales] )
+		formatString: \$#,0
+		displayFolder: General · Sales
+		lineageTag: 63168e75-f34b-594a-bff4-3bf4428ce069
+
+	measure 'Checks served' = SUM ( Sales[check_count] )
+		formatString: #,0
+		displayFolder: General · Sales
+		lineageTag: b98c8d3b-0b2e-55d7-b641-37807a301a98
+
+	measure 'Average check' = DIVIDE ( [Gross sales], [Checks served] )
+		formatString: \$#,0.00
+		displayFolder: General · Sales
+		lineageTag: 61eaf186-e01d-5507-8be4-e956881cc907
+
+	measure 'Gross sales (week)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( [Gross sales], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: \$#,0
+		displayFolder: General · Sales
+		lineageTag: 78111c01-818e-56bc-8575-e50a7f5af1f4
+
+	measure 'Gross sales (last week)' =
+			VAR w = [Selected week] - 7
+			RETURN CALCULATE ( [Gross sales], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: \$#,0
+		displayFolder: General · Sales
+		lineageTag: aafc8dda-055f-5fb0-97b4-77da505e52d5
+
+	measure 'Gross sales (change)' =
+			VAR c = [Gross sales (week)]
+			VAR p = [Gross sales (last week)]
+			RETURN IF ( ISBLANK ( p ) || p = 0, "no data last week", IF ( c >= p, "▲ ", "▼ " ) & FORMAT ( ABS ( DIVIDE ( c, p ) - 1 ), "0.0%" ) & " vs last week" )
+		displayFolder: General · Sales
+		lineageTag: 4cdec2ea-ddbc-5682-908a-2504af53ce52
+
+	measure 'Checks served (week)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( [Checks served], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: General · Sales
+		lineageTag: 2241e8d4-5257-5821-a828-67288a569a7b
+
+	measure 'Checks served (last week)' =
+			VAR w = [Selected week] - 7
+			RETURN CALCULATE ( [Checks served], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: General · Sales
+		lineageTag: 8ad490f8-b99a-562c-a9e5-100f8d154db6
+
+	measure 'Checks served (change)' =
+			VAR c = [Checks served (week)]
+			VAR p = [Checks served (last week)]
+			RETURN IF ( ISBLANK ( p ) || p = 0, "no data last week", IF ( c >= p, "▲ ", "▼ " ) & FORMAT ( ABS ( DIVIDE ( c, p ) - 1 ), "0.0%" ) & " vs last week" )
+		displayFolder: General · Sales
+		lineageTag: 2ec33c41-6a77-50f6-80cc-77be4e37f413
+
+	measure 'Average check (week)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( [Average check], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: \$#,0.00
+		displayFolder: General · Sales
+		lineageTag: cd9e6ffc-023a-53f8-b321-9b43fe9467dd
+
+	measure 'Average check (last week)' =
+			VAR w = [Selected week] - 7
+			RETURN CALCULATE ( [Average check], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: \$#,0.00
+		displayFolder: General · Sales
+		lineageTag: c3a2b316-6181-5a00-ad37-a40a193d4959
+
+	measure 'Average check (change)' =
+			VAR c = [Average check (week)]
+			VAR p = [Average check (last week)]
+			RETURN IF ( ISBLANK ( p ) || p = 0, "no data last week", IF ( c >= p, "▲ ", "▼ " ) & FORMAT ( ABS ( DIVIDE ( c, p ) - 1 ), "0.0%" ) & " vs last week" )
+		displayFolder: General · Sales
+		lineageTag: 2fe02a75-f042-55fc-9180-659519d656ce
+
+	measure 'Sales heat colour' =
+			VAR v = [Gross sales (week)]
+			VAR grid = ADDCOLUMNS ( CROSSJOIN ( ALLSELECTED ( 'Hour'[Hour] ), ALLSELECTED ( 'Calendar'[Weekday] ) ), "@v", [Gross sales (week)] )
+			VAR lo = MINX ( grid, [@v] )
+			VAR hi = MAXX ( grid, [@v] )
+			VAR p = DIVIDE ( v - lo, hi - lo )
+			RETURN
+			    IF ( ISBLANK ( v ), BLANK (),
+			        SWITCH ( TRUE (), p < 0.2, "#F6EFE6", p < 0.4, "#EBD9C4", p < 0.6, "#D9B48E", p < 0.8, "#BD8458", "#8E5536" ) )
+		displayFolder: Formatting
+		lineageTag: b25f0046-5cca-5b33-b5bc-f74355411a06
+
+	measure 'Sales heat text' =
+			VAR v = [Gross sales (week)]
+			VAR grid = ADDCOLUMNS ( CROSSJOIN ( ALLSELECTED ( 'Hour'[Hour] ), ALLSELECTED ( 'Calendar'[Weekday] ) ), "@v", [Gross sales (week)] )
+			VAR lo = MINX ( grid, [@v] )
+			VAR hi = MAXX ( grid, [@v] )
+			RETURN IF ( ISBLANK ( v ), BLANK (), IF ( DIVIDE ( v - lo, hi - lo ) >= 0.6, "#FFFFFF", "#2E2724" ) )
+		displayFolder: Formatting
+		lineageTag: 484f26d5-b9b1-563c-ae53-74b82453ed98
+
+	measure 'Discounts given' = SUM ( Sales[discount_amount] )
+		formatString: \$#,0
+		displayFolder: General · Discounts
+		lineageTag: 7661df34-f9f7-5680-ab70-89e3c2f5ec0c
+
+	measure 'Discount share of sales' = DIVIDE ( [Discounts given], [Gross sales] )
+		formatString: 0.00%
+		displayFolder: General · Discounts
+		lineageTag: b3c60ce5-d22c-53ef-ba9d-65d21f4e4f34
+
+	measure 'Checks with a discount' = DIVIDE ( SUM ( Sales[discounted_checks] ), [Checks served] )
+		formatString: 0.0%
+		displayFolder: General · Discounts
+		lineageTag: d813d3a3-2570-5e1c-ab87-6ceaa6bec5f7
+
+	measure 'Discounts given (week)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( [Discounts given], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: \$#,0
+		displayFolder: General · Discounts
+		lineageTag: 141675d8-d6da-5242-8e5f-e502f46e258b
+
+	measure 'Discounts given (last week)' =
+			VAR w = [Selected week] - 7
+			RETURN CALCULATE ( [Discounts given], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: \$#,0
+		displayFolder: General · Discounts
+		lineageTag: 9edf4523-552e-51d3-8d60-1969c1519a6d
+
+	measure 'Discounts given (change)' =
+			VAR c = [Discounts given (week)]
+			VAR p = [Discounts given (last week)]
+			RETURN IF ( ISBLANK ( p ) || p = 0, "no data last week", IF ( c >= p, "▲ ", "▼ " ) & FORMAT ( ABS ( DIVIDE ( c, p ) - 1 ), "0.0%" ) & " vs last week" )
+		displayFolder: General · Discounts
+		lineageTag: 54dd4c38-a515-5116-88d1-f78fc9964e75
+
+	measure 'Discount share of sales (week)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( [Discount share of sales], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0.00%
+		displayFolder: General · Discounts
+		lineageTag: f4ec089f-3c4b-57d5-9dcc-fa3140a87dcc
+
+	measure 'Discount share of sales (last week)' =
+			VAR w = [Selected week] - 7
+			RETURN CALCULATE ( [Discount share of sales], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0.00%
+		displayFolder: General · Discounts
+		lineageTag: 23bf6ea5-cedb-501c-890f-1182c9446674
+
+	measure 'Discount share of sales (change)' =
+			VAR c = [Discount share of sales (week)]
+			VAR p = [Discount share of sales (last week)]
+			RETURN IF ( ISBLANK ( p ) || p = 0, "no data last week", IF ( c >= p, "▲ ", "▼ " ) & FORMAT ( ABS ( c - p ) * 100, "0.0" ) & " pts vs last week" )
+		displayFolder: General · Discounts
+		lineageTag: b88e3001-bf38-52bf-87dd-3156a040d909
+
+	measure 'Checks with a discount (week)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( [Checks with a discount], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0.0%
+		displayFolder: General · Discounts
+		lineageTag: 74d97109-1f77-57c0-9ce4-354fb116b13f
+
+	measure 'Checks with a discount (last week)' =
+			VAR w = [Selected week] - 7
+			RETURN CALCULATE ( [Checks with a discount], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0.0%
+		displayFolder: General · Discounts
+		lineageTag: 9b8807d5-dd16-58e2-bd7a-6dc26448ec75
+
+	measure 'Checks with a discount (change)' =
+			VAR c = [Checks with a discount (week)]
+			VAR p = [Checks with a discount (last week)]
+			RETURN IF ( ISBLANK ( p ) || p = 0, "no data last week", IF ( c >= p, "▲ ", "▼ " ) & FORMAT ( ABS ( c - p ) * 100, "0.0" ) & " pts vs last week" )
+		displayFolder: General · Discounts
+		lineageTag: d1f4ae16-73f8-5dae-a554-795fbd82cf49
+
+	measure 'Discount share (full weeks)' = IF ( SELECTEDVALUE ( Week[Partial week] ), BLANK (), [Discount share of sales] )
+		formatString: 0.00%
+		displayFolder: General · Discounts
+		lineageTag: da3cf640-7e21-5e93-a08f-5cb404fff34d
+
+	measure 'Chain discount share (full weeks)' = CALCULATE ( [Discount share (full weeks)], REMOVEFILTERS ( Store ) )
+		formatString: 0.00%
+		displayFolder: General · Discounts
+		lineageTag: ecd521b0-839e-578d-ae51-35613c7e09ab
+
+	measure 'Chain discount share (week)' = CALCULATE ( [Discount share of sales (week)], REMOVEFILTERS ( Store ) )
+		formatString: 0.00%
+		displayFolder: General · Restaurants
+		lineageTag: 67dd7fd2-4054-58af-9de8-2a7d3ece931d
+
+	measure 'Out-of-line threshold (week)' = 1.5 * [Chain discount share (week)]
+		formatString: 0.00%
+		displayFolder: General · Restaurants
+		lineageTag: bb7fa0a2-22f7-51f2-92f2-9122417796dc
+
+	measure 'Out-of-line threshold (text)' = "out of line = above " & FORMAT ( [Out-of-line threshold (week)], "0.00%" )
+		displayFolder: General · Restaurants
+		lineageTag: 08e2ace7-f851-5093-8d8a-792c539a9ffa
+
+	measure 'Restaurants with sales (week)' = COUNTROWS ( FILTER ( ALL ( Store[location_id] ), [Gross sales (week)] > 0 ) )
+		formatString: #,0
+		displayFolder: General · Restaurants
+		lineageTag: 5c0e0683-078c-5634-a88b-f6e69fe61424
+
+	measure 'Restaurants out of line (week)' =
+			VAR t = [Out-of-line threshold (week)]
+			RETURN COALESCE ( COUNTROWS ( FILTER ( ALL ( Store[location_id] ), VAR s = [Discount share of sales (week)] RETURN NOT ISBLANK ( s ) && s > t ) ), 0 )
+		formatString: #,0
+		displayFolder: General · Restaurants
+		lineageTag: c431a8b3-f7ed-5986-8492-2c98212cc7df
+
+	measure 'Restaurants out of line (text)' = FORMAT ( [Restaurants out of line (week)], "0" ) & " of " & FORMAT ( [Restaurants with sales (week)], "0" )
+		displayFolder: General · Restaurants
+		lineageTag: 19d9909b-be85-55f8-84c5-a11b4afb0a34
+
+	measure 'Discounts by out-of-line restaurants (week)' =
+			VAR t = [Out-of-line threshold (week)]
+			RETURN SUMX ( FILTER ( ALL ( Store[location_id] ), [Discount share of sales (week)] > t ), [Discounts given (week)] )
+		formatString: \$#,0
+		displayFolder: General · Restaurants
+		lineageTag: c69c6a3c-15b5-53e9-9810-fc3ccd64f70a
+
+	measure 'Discounts by everyone else (week)' = CALCULATE ( [Discounts given (week)], REMOVEFILTERS ( Store ) ) - COALESCE ( [Discounts by out-of-line restaurants (week)], 0 )
+		formatString: \$#,0
+		displayFolder: General · Restaurants
+		lineageTag: b4604f29-d638-56af-999f-d670f0ca9e6f
+
+	measure 'Focus restaurant id' =
+			VAR p = SELECTEDVALUE ( 'Focus restaurant'[location_id] )
+			RETURN IF ( ISBLANK ( p ), MAXX ( TOPN ( 1, FILTER ( ALL ( Store[location_id] ), NOT ISBLANK ( [Discount share of sales (week)] ) ), [Discount share of sales (week)], DESC ), Store[location_id] ), p )
+		formatString: 0
+		displayFolder: General · Restaurants
+		lineageTag: 3ee8f043-8897-54c6-a8e7-5563b193a282
+
+	measure 'Focus restaurant label' = LOOKUPVALUE ( Store[Restaurant], Store[location_id], [Focus restaurant id] )
+		displayFolder: General · Restaurants
+		lineageTag: f0ae489b-5e9f-5a4b-8148-21145be2d375
+
+	measure 'Focus restaurant rank' =
+			VAR f = [Focus restaurant id]
+			VAR s = CALCULATE ( [Discount share of sales (week)], REMOVEFILTERS ( Store ), Store[location_id] = f )
+			VAR r = COUNTROWS ( FILTER ( ALL ( Store[location_id] ), [Discount share of sales (week)] > s ) ) + 1
+			RETURN "#" & FORMAT ( r, "0" ) & " of " & FORMAT ( [Restaurants with sales (week)], "0" )
+		displayFolder: General · Restaurants
+		lineageTag: 424e1dfa-17b0-5bd7-a7ec-c7b885ee285d
+
+	measure 'Focus restaurant (text)' =
+			VAR f = [Focus restaurant id]
+			VAR s = CALCULATE ( [Discount share of sales (week)], REMOVEFILTERS ( Store ), Store[location_id] = f )
+			RETURN [Focus restaurant label] & " · " & FORMAT ( s, "0.00%" ) & " of its sales in discounts"
+		displayFolder: General · Restaurants
+		lineageTag: cc876dcd-478f-523b-9ebe-cc421d807622
+
+	measure 'Restaurant discount rank (week)' =
+			VAR s = [Discount share of sales (week)]
+			RETURN IF ( ISBLANK ( s ), BLANK (), RANKX ( FILTER ( ALL ( Store[location_id] ), NOT ISBLANK ( [Discount share of sales (week)] ) ), [Discount share of sales (week)], s, DESC ) )
+		formatString: 0
+		displayFolder: General · Restaurants
+		lineageTag: 10af0c1b-0f94-5318-a044-3b9eba728645
+
+	measure 'Restaurant bar colour' =
+			VAR id = SELECTEDVALUE ( Store[location_id] )
+			RETURN SWITCH ( TRUE (), id = [Focus restaurant id], "#3A2F29", [Discount share of sales (week)] > [Out-of-line threshold (week)], "#B23A2E", "#C9C0B7" )
+		displayFolder: Formatting
+		lineageTag: 31d5efb7-083a-5524-a4dc-27511a283037
+
+	measure 'Focus discount share (full weeks)' =
+			VAR f = [Focus restaurant id]
+			RETURN CALCULATE ( [Discount share (full weeks)], REMOVEFILTERS ( Store ), Store[location_id] = f )
+		formatString: 0.00%
+		displayFolder: General · Restaurants
+		lineageTag: f7cbc2b0-6b9a-56f7-9594-904a369aa67f
+
+	measure 'Out-of-line line (full weeks)' = 1.5 * [Chain discount share (full weeks)]
+		formatString: 0.00%
+		displayFolder: General · Restaurants
+		lineageTag: 9a7c4905-e046-50dc-bdcc-9ee4c1830564
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    // semantic.fct_check per store x day x revenue center x hour (General: sales, checks, discounts)
+				    Sql = Text.Replace(Text.Replace(Text.Replace("SELECT location_id, business_date, revenue_center_id, open_hour AS hour,#(lf)  count(*) AS checks, CAST(sum(gross_sales) AS DOUBLE) AS gross_sales,#(lf)  CAST(sum(recorded_discount_amount) AS DOUBLE) AS discount_amount,#(lf)  count_if(discount_complete AND has_positive_discount) AS discounted_checks#(lf)FROM {cat}.semantic.fct_check#(lf)GROUP BY ALL", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\Sales.parquet")),
+				    Selected = Table.SelectColumns(Source, {"location_id", "business_date", "revenue_center_id", "hour", "checks", "gross_sales", "discount_amount", "discounted_checks"}),
+				    Renamed = Table.RenameColumns(Selected, {{"checks", "check_count"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"location_id", Int64.Type}, {"business_date", type date}, {"revenue_center_id", Int64.Type}, {"hour", Int64.Type}, {"check_count", Int64.Type}, {"gross_sales", type number}, {"discount_amount", type number}, {"discounted_checks", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

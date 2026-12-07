@@ -1,0 +1,48 @@
+/// Databricks workspace host name (placeholder: replace with your workspace).
+expression Host = "your-workspace.cloud.databricks.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 750d6ef8-d6a5-5646-bc36-4098e6798ef3
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// HTTP path of the Databricks SQL warehouse (placeholder: replace with your warehouse).
+expression 'HTTP path' = "/sql/1.0/warehouses/your-warehouse-id" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1c08161d-e6c5-5f89-a99c-38f1f4ec86ed
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Unity Catalog catalog with the schemas silver, gold and semantic.
+expression Catalog = "applebees_semantic" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: cbe801c0-b249-53d5-8cfa-88832d5d6e2e
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Schema of the final tables employee_risk_week and manager_risk_week.
+expression 'Final schema' = "gold" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ea3e317c-eb6e-5093-9557-6bde8271811d
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Full name (catalog.schema.table) of the AI expedients table.
+expression 'AI expedients table' = "workspace.stark_final.ai_expedients" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 88f06678-32c7-54fc-9e49-5dbdecb55b98
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Databricks (delivery) or Local folder (Parquet files from tools/export_local.py, for testing).
+expression 'Data source' = "Databricks" meta [IsParameterQuery=true, List={"Databricks", "Local folder"}, DefaultValue="Databricks", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6a46998c-74c7-53c0-ad04-74ff1e96e898
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Folder with the Parquet files (only when Data source = Local folder).
+expression 'Local folder' = "C:\path\to\07_powerbi\_local_data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d51cec75-b873-5a52-94d3-c9cd94cb7923
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text

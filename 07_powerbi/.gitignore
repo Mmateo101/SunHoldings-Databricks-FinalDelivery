@@ -1,0 +1,7 @@
+# Local Parquet copies (Local folder test mode) and Power BI Desktop caches / user settings
+_local_data/
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+**/.pbi/cache/
+*.abf
+__pycache__/

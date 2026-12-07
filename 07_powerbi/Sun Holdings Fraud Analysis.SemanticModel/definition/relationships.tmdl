@@ -1,0 +1,99 @@
+relationship 14bce787-9cfe-5fcc-a119-2bcecbe8dde1
+	fromColumn: Calendar.week_start
+	toColumn: Week.week_start
+
+relationship 7d5b0e90-30a0-59a2-ab45-700193869c40
+	fromColumn: Sales.business_date
+	toColumn: Calendar.Date
+
+relationship 0207cfbe-8a91-5eb7-addb-04469b8a6e40
+	fromColumn: Payments.business_date
+	toColumn: Calendar.Date
+
+relationship 57e0b899-3727-5340-bd34-3e91f2c560db
+	fromColumn: DiscountUses.business_date
+	toColumn: Calendar.Date
+
+relationship 798def91-7aff-5a1b-8840-da9adc496364
+	fromColumn: Voids.business_date
+	toColumn: Calendar.Date
+
+relationship 1f28db7d-6e1e-5d91-a94a-56a65242857c
+	fromColumn: Sales.location_id
+	toColumn: Store.location_id
+
+relationship f556f0c6-3c1f-59d2-911f-d658ba4ce33e
+	fromColumn: Payments.location_id
+	toColumn: Store.location_id
+
+relationship 512218e6-3d95-5b6b-bfca-21102483b02b
+	fromColumn: DiscountUses.location_id
+	toColumn: Store.location_id
+
+relationship 1e4a7ba4-1b03-506d-be3c-7a0877b54b95
+	fromColumn: Voids.location_id
+	toColumn: Store.location_id
+
+relationship 6f06cb2a-ce88-5efe-9a84-f47f2f3db859
+	fromColumn: EmployeeWeek.location_id
+	toColumn: Store.location_id
+
+relationship b606dc90-882a-5b54-9773-0fb8b33b8d30
+	fromColumn: ManagerWeek.location_id
+	toColumn: Store.location_id
+
+relationship 8a74c977-c713-55e6-afe8-4ca592ca940d
+	fromColumn: ManagerHistory.location_id
+	toColumn: Store.location_id
+
+relationship ccf90b2f-ec2d-5013-a9f3-efc1d3389600
+	fromColumn: EmployeeWeek.week_start
+	toColumn: Week.week_start
+
+relationship b621ebd0-1ee6-5f04-a8e7-773c7d07fa7c
+	fromColumn: ManagerWeek.week_start
+	toColumn: Week.week_start
+
+relationship 7fcede2f-b178-5a1c-b700-56eaa7ab812f
+	fromColumn: Signals.week_start
+	toColumn: Week.week_start
+
+relationship e440e556-a618-5d2e-9531-2fae29a4d305
+	fromColumn: AIExpedient.week_start
+	toColumn: Week.week_start
+
+relationship a112158d-93fe-5adb-909b-634a61b83652
+	fromColumn: EmployeeWeek.employee_id
+	toColumn: Employee.employee_id
+
+relationship ffedd43c-b3ac-5ead-aff3-c0393603dbf2
+	fromColumn: Signals.employee_id
+	toColumn: Employee.employee_id
+
+relationship a045c295-8587-5918-9f91-4f529c94dc47
+	fromColumn: ManagerHistory.employee_id
+	toColumn: Employee.employee_id
+
+relationship 1471caa3-4619-527d-88cb-b175d53325ac
+	fromColumn: AIExpedient.employee_id
+	toColumn: Employee.employee_id
+
+relationship 733316c6-5e5d-542d-9e50-ff9c3be08b60
+	fromColumn: Sales.revenue_center_id
+	toColumn: Channel.revenue_center_id
+
+relationship 2cd30832-14eb-5db9-9948-d8ea8cc8604a
+	fromColumn: Sales.hour
+	toColumn: Hour.hour_number
+
+relationship 12bac51a-5322-59eb-8e64-5950ab603b23
+	fromColumn: DiscountUses.discount_id
+	toColumn: Discount.discount_id
+
+relationship 84144bee-3469-5b97-a23b-1867d082ac6b
+	fromColumn: ManagerWeek.manager_id
+	toColumn: Manager.manager_id
+
+relationship 08ddec19-081e-51ee-86c3-5145bc23174e
+	fromColumn: ManagerHistory.manager_id
+	toColumn: Manager.manager_id

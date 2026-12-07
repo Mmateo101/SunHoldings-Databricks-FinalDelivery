@@ -1,0 +1,131 @@
+table Voids
+	lineageTag: 34bd970d-f639-5b5a-8a91-4eec1a2bc3d7
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d353b70a-ccfc-5cdc-b52e-58d14959ae4b
+		summarizeBy: none
+		sourceColumn: location_id
+
+	column business_date
+		dataType: dateTime
+		isHidden
+		lineageTag: dd8e25d6-c6da-5146-96b7-ac7ff74597da
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column 'Void reason'
+		dataType: string
+		lineageTag: 6b3045da-7b0f-58f4-b52f-56eae1158f32
+		summarizeBy: none
+		sourceColumn: Void reason
+
+	column 'Void approval'
+		dataType: string
+		lineageTag: dc00fb4d-dc23-5d6b-8c2f-21894c840192
+		summarizeBy: none
+		sourceColumn: Void approval
+
+	column void_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9d673178-0ecc-5487-ba34-accfa8c66ea4
+		summarizeBy: none
+		sourceColumn: void_count
+
+	column void_amount
+		dataType: double
+		isHidden
+		lineageTag: 8e405335-7acb-5648-80ee-c34e0ebe8ff8
+		summarizeBy: none
+		sourceColumn: void_amount
+
+	measure 'Items voided' = SUM ( Voids[void_count] )
+		formatString: #,0
+		displayFolder: General · Tips & voids
+		lineageTag: fff9b589-b779-501d-868f-3bee6b29b29d
+
+	measure 'Voided amount' = SUM ( Voids[void_amount] )
+		formatString: \$#,0
+		displayFolder: General · Tips & voids
+		lineageTag: f70edda9-bf2f-57c8-8a46-bb0e7519f4eb
+
+	measure 'Items voided (week)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( [Items voided], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: General · Tips & voids
+		lineageTag: 589a0c14-4515-5abd-af38-18865187744f
+
+	measure 'Items voided (last week)' =
+			VAR w = [Selected week] - 7
+			RETURN CALCULATE ( [Items voided], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: #,0
+		displayFolder: General · Tips & voids
+		lineageTag: e1930fc5-bf99-51ad-8ae8-6c61fc86d7f0
+
+	measure 'Items voided (change)' =
+			VAR c = [Items voided (week)]
+			VAR p = [Items voided (last week)]
+			RETURN IF ( ISBLANK ( p ) || p = 0, "no data last week", IF ( c >= p, "▲ ", "▼ " ) & FORMAT ( ABS ( DIVIDE ( c, p ) - 1 ), "0.0%" ) & " vs last week" )
+		displayFolder: General · Tips & voids
+		lineageTag: 7e55739f-20aa-567f-b266-0737f86c061b
+
+	measure 'Voided amount (week)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( [Voided amount], REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: \$#,0
+		displayFolder: General · Tips & voids
+		lineageTag: c3f1114e-7e75-5ea6-bd6d-588dc41245f1
+
+	measure 'Same-person voids' = COALESCE ( CALCULATE ( [Items voided], KEEPFILTERS ( Voids[Void approval] = "Same person" ) ), 0 )
+		formatString: #,0
+		displayFolder: General · Tips & voids
+		lineageTag: 78fcdbd9-78d9-5635-bf67-d58a22f26081
+
+	measure 'Same-person void share (week)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( DIVIDE ( [Same-person voids], [Items voided] ), REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		formatString: 0%
+		displayFolder: General · Tips & voids
+		lineageTag: 1b6b7c4c-f866-5698-9af8-404d056130d2
+
+	measure 'Same-person voids (text)' =
+			VAR w = [Selected week]
+			RETURN CALCULATE ( FORMAT ( [Same-person voids], "#,0" ) & " of " & FORMAT ( [Items voided], "#,0" ) & " voids", REMOVEFILTERS ( Week ), TREATAS ( { w }, Week[week_start] ) )
+		displayFolder: General · Tips & voids
+		lineageTag: d2bbd4de-279f-5041-9f61-23b1f590f3c1
+
+	measure 'Top 10 void reasons (week)' =
+			VAR v = [Items voided (week)]
+			VAR r = RANKX ( ALLSELECTED ( Voids[Void reason] ), [Items voided (week)], , DESC )
+			RETURN IF ( NOT ISBLANK ( v ) && r <= 10, v )
+		formatString: #,0
+		displayFolder: General · Tips & voids
+		lineageTag: 70e16b5a-1d55-5058-85a2-e790a62fbd3b
+
+	measure 'Void bar colour' =
+			VAR r = RANKX ( ALLSELECTED ( Voids[Void reason] ), [Items voided (week)], , DESC )
+			RETURN IF ( r = 1, "#B23A2E", "#C9C0B7" )
+		displayFolder: Formatting
+		lineageTag: 56bd3643-b757-5cdf-9ec5-dedef6edddf4
+
+	partition Voids = m
+		mode: import
+		source =
+				let
+				    // silver.voids per store x day x reason x approval (General: Tips & voids)
+				    Sql = Text.Replace(Text.Replace(Text.Replace("SELECT location_id, business_date, void_category,#(lf)  CASE WHEN manager_id = employee_id THEN 'Same person' ELSE 'Other' END AS approval,#(lf)  count(*) AS voids, CAST(sum(amount) AS DOUBLE) AS void_amount#(lf)FROM {cat}.silver.voids#(lf)GROUP BY ALL", "{cat}", Catalog), "{final}", #"Final schema"), "{ai}", #"AI expedients table"),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\Voids.parquet")),
+				    Selected = Table.SelectColumns(Source, {"location_id", "business_date", "void_category", "approval", "voids", "void_amount"}),
+				    Renamed = Table.RenameColumns(Selected, {{"void_category", "Void reason"}, {"approval", "Void approval"}, {"voids", "void_count"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"location_id", Int64.Type}, {"business_date", type date}, {"Void reason", type text}, {"Void approval", type text}, {"void_count", Int64.Type}, {"void_amount", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

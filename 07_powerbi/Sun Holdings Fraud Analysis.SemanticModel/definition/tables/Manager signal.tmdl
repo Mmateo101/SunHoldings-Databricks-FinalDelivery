@@ -1,0 +1,23 @@
+table 'Manager signal'
+	lineageTag: c7e55a8e-ad69-5302-b289-7ddc6d1bdfb2
+
+	column Signal
+		dataType: string
+		lineageTag: 06b6cc0e-89a5-5192-b8b2-7791a4e14c19
+		summarizeBy: none
+		sourceColumn: [Signal]
+		sortByColumn: 'Signal key'
+
+	column 'Signal key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8492a0d8-9e35-5042-9c24-a654681d61bb
+		summarizeBy: none
+		sourceColumn: [Signal key]
+
+	partition 'Manager signal' = calculated
+		mode: import
+		source =
+				DATATABLE ( "Signal", STRING, "Signal key", INTEGER,
+				    { { "Approves many discounts", 1 }, { "Approves their own", 2 }, { "Approves for one employee", 3 }, { "Approves many voids", 4 } } )

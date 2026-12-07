@@ -1,0 +1,20 @@
+table 'Refresh info'
+	lineageTag: 6c98d8d0-d671-5add-9486-74ee43f73b6d
+	isHidden
+
+	column 'Refreshed at'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 12d632c3-daf8-50b9-89d7-542d7831f389
+		summarizeBy: none
+		sourceColumn: Refreshed at
+
+	partition 'Refresh info' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Refreshed at" = datetime], {{DateTime.LocalNow()}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

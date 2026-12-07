@@ -1,0 +1,43 @@
+table Hour
+	lineageTag: 78e4e13a-5256-5454-8fe7-a4a386e8e57e
+
+	column hour_number
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d2ca7d58-049a-5f2d-add7-894b99c62365
+		summarizeBy: none
+		sourceColumn: [hour_number]
+
+	column Hour
+		dataType: string
+		lineageTag: 2ef80496-3ccd-5426-b891-5721c30da441
+		summarizeBy: none
+		sourceColumn: [Hour]
+		sortByColumn: 'Hour order'
+
+	column 'Hour order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5350b260-00de-5143-9cdf-19b9f48f2a22
+		summarizeBy: none
+		sourceColumn: [Hour order]
+
+	column 'In service'
+		dataType: string
+		isHidden
+		lineageTag: 0601d7d9-52c9-52af-a741-477e0539323b
+		summarizeBy: none
+		sourceColumn: [In service]
+
+	partition Hour = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS (
+				    GENERATESERIES ( 0, 23, 1 ),
+				    "hour_number", [Value],
+				    "Hour", FORMAT ( MOD ( [Value] + 11, 12 ) + 1, "0" ) & IF ( [Value] < 12, "am", "pm" ),
+				    "Hour order", MOD ( [Value] + 14, 24 ),
+				    "In service", IF ( [Value] >= 10 || [Value] <= 1, "Yes", "No" )
+				)

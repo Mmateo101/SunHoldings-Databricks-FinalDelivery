@@ -1,0 +1,34 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Parameters
+
+annotation PBI_QueryOrder = ["Host","HTTP path","Catalog","Final schema","AI expedients table","Data source","Local folder","Calendar","Week","Store","Channel","Discount","Employee","Manager","Sales","Payments","DiscountUses","Voids","EmployeeWeek","ManagerWeek","Signals","ManagerHistory","AIExpedient","Refresh info"]
+
+ref table Calendar
+ref table Week
+ref table Store
+ref table Channel
+ref table Discount
+ref table Employee
+ref table Manager
+ref table Sales
+ref table Payments
+ref table DiscountUses
+ref table Voids
+ref table EmployeeWeek
+ref table ManagerWeek
+ref table Signals
+ref table ManagerHistory
+ref table AIExpedient
+ref table Hour
+ref table 'Week picker'
+ref table 'Focus restaurant'
+ref table 'Manager signal'
+ref table 'Refresh info'
