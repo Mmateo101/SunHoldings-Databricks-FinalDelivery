@@ -110,27 +110,26 @@ SCENE({
 /* ============ 4. THE BAYESIAN NETWORK — where every measure enters ============ */
 const BN_SIGNALS = ['Discount frequency', 'Cash on discounted checks', 'No tip on discounted cards', 'Full comps', 'Discount + void', 'Voids'];   // Phase 3 network, a = 0.5 each, π = 3 %
 SCENE({
-  id: 'models', rain: 0, caps: ['How does the Bayesian network work?', 'Against their peers', 'Each measure multiplies the odds', 'This week remembers last week', 'Against their own past'],
+  id: 'models', rain: 0, caps: ['Bayesian Network', 'Bayesian Network', 'Bayesian Network', 'This week remembers last week', 'Against their own past'],
   build(r) {
     this.bg = BG(r, placeCork({ dark: true, seed: 4 }));
-    const SX = 140, SY = 160, SH = 580, CY = 490, cx = i => 265 + i * 250 - SX;   // chip centres sit right above their card
-    /* the formula sheet */
-    let f = Tx(40, 100, 'odds(fraud | this week)', 60, C.ink, 'title') + Tx(640, 100, '=', 60, C.ink, 'title');
-    f += G(R(700, 42, 200, 82, C.lamp, { stroke: C.ink, stroke_width: 4 }) + Tx(800, 98, 'odds(π)', 44, C.ink, 'title', { text_anchor: 'middle' }), { class: 'fp' }) + Tx(925, 98, '×  F₁ × F₂ × … × F₆', 48, C.red, 'title');
-    f += G(Tx(700, 156, 'π = 3 %: how common fraud is before we look at the week', 24, C.slate, 'hand'), { class: 'row3' });
-    BN_SIGNALS.forEach((_, i) => { if (i) f += Tx(cx(i) - 125, CY + 56, '×', 40, C.ink, 'body', { text_anchor: 'middle' });
-      f += G(R(cx(i) - 45, CY, 90, 76, C.paper2, { stroke: C.red, stroke_width: 4 }) + Tx(cx(i), CY + 54, `F${'₁₂₃₄₅₆'[i]}`, 40, C.red, 'title', { text_anchor: 'middle' }), { class: 'fc' }); });
-    f += G(Tx(40, 222, 'Fᵢ  =  hᵢ · aᵢ / 0.10  +  (1 − hᵢ) · (1 − aᵢ) / 0.90', 54, C.ink, 'title') +
-      TxLines(40, 292, ['hᵢ = chance this week’s rate is above the', '90th percentile of their store  →  vs. their peers'], 32, 36, C.red, 'hand') +
-      TxLines(800, 292, ['aᵢ = how much the measure weighs: P(high | fraud) = 0.5', 'without fraud, P(high) = 0.10 by construction'], 32, 36, C.ink, 'hand'), { class: 'row2' });
-    f += G(R(40, 375, 1420, 84, C.paper2, { stroke: C.ink, stroke_width: 3 }) +
-      Tx(66, 429, 'High measure (h = 1):  × 0.5 / 0.10 = × 5', 32, C.red, 'num') + Tx(770, 429, 'Normal measure (h = 0):  × 0.5 / 0.90 = × 0.56', 32, C.ink, 'num'), { class: 'row3' });
-    this.sheet = mk(r, 1500, SH, `<div class="sheet" style="width:1500px;height:${SH}px">${svg(1500, SH, f)}</div>`);
-    /* the measures as cards, with strings into their factor */
-    let c = '';
-    BN_SIGNALS.forEach((n, i) => { const x = 150 + i * 250, y = 830; c += redString(x + 115, y + 12, SX + cx(i), SY + CY + 76, 8, { pathLength: 1, stroke_dasharray: 1, class: 'bs', w: 5 });
+    /* Bayes' rule, big, as a real fraction. Each term gets explained on its own click. */
+    const SW = 1780, SH = 520, SX = 70, SY = 165, FT = 'title';
+    let f = Tx(40, 300, 'P(fraud | data)', 80, C.ink, FT) + Tx(585, 300, '=', 80, C.ink, FT);
+    f += Tx(665, 232, 'P(fraud)', 80, C.ink, FT) + Tx(950, 232, '·', 80, C.ink, FT) + Tx(1000, 232, 'Π P(measureᵢ | fraud)', 80, C.ink, FT);
+    f += L('M650 272 H1720', C.ink, 5) + Tx(1185, 380, 'P(data)', 80, C.ink, FT, { text_anchor: 'middle' });
+    f += G(R(648, 150, 290, 110, 'none', { stroke: C.red, stroke_width: 6, rx: 10 }) + Tx(793, 120, 'we chose it: 3 %', 40, C.red, 'hand', { text_anchor: 'middle' }), { class: 'hp' });
+    f += G(R(985, 150, 735, 110, 'none', { stroke: C.red, stroke_width: 6, rx: 10 }) + Tx(1352, 120, 'the data enters here', 40, C.red, 'hand', { text_anchor: 'middle' }) +
+      L('M1640 262 V520', C.red, 5, { stroke_dasharray: '12 10' }), { class: 'hl' });
+    this.sheet = mk(r, SW, SH, `<div class="sheet" style="width:${SW}px;height:${SH}px">${svg(SW, SH, f)}</div>`);
+    /* the measures: one card each, all tied to the data term */
+    let c = ''; const PX = SX + 1640, PY = SY + SH;
+    BN_SIGNALS.forEach((n, i) => { const x = 150 + i * 250, y = 820; c += redString(x + 115, y + 12, PX, PY, 20, { pathLength: 1, stroke_dasharray: 1, class: 'bs', w: 5 });
       c += TR(x, y, 1, indexCard(230, 150, { lines: false }) + pin(115, 12, C.red) + TxLines(115, wrap(n, 13).length > 1 ? 70 : 90, wrap(n, 13), 30, 33, C.ink, 'title', { text_anchor: 'middle' })); });
+    c += pin(PX, PY, C.red);
     this.cards = mk(r, 1920, 1080, svg(1920, 1080, c));
+    /* the prior: one card */
+    this.prior = mk(r, 420, 260, svg(430, 270, indexCard(420, 260, { lines: false }) + pin(210, 14, C.red) + Tx(210, 150, '3 %', 110, C.red, 'num', { text_anchor: 'middle' }) + Tx(210, 215, 'how common fraud is', 34, C.ink, 'hand', { text_anchor: 'middle' })));
     /* Markov: last week's result is this week's prior */
     const Mo = D.model;
     let m = R(0, 0, 1500, 380, C.night) + Tx(40, 70, 'Markov chain: this week remembers last week', 50, C.paper, 'title');
@@ -147,17 +146,17 @@ SCENE({
     this.trend = mk(r, 1240, 390, `<div class="panel" style="width:1240px;height:390px">${panelSvg(1240, 390, t)}</div>`);
   },
   go(k, tl) {
-    const e = !this.sheet._on;
-    if (k <= 2) { put(this.sheet, tl, 140, 160, 1500, { from: 'up', rot: 0, rin: 0 }); put(this.cards, tl, 0, 0, 1920, { from: 'none', rin: 0, at: .4 }); }
-    else { put(this.sheet, tl, 210, 150, 1000, { rot: -1 }); hide(this.cards, tl); }
-    if (e) { tl.fromTo(this.cards.querySelectorAll('.bs'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .8, stagger: .12 }, .9); tl.fromTo(this.sheet.querySelectorAll('.fc'), { opacity: .2 }, { opacity: 1, stagger: .12, duration: .3 }, 1.2); }
-    tl.to(this.sheet.querySelectorAll('.row2'), { opacity: k >= 1 ? 1 : 0, duration: .5 }, .2);
-    tl.to(this.sheet.querySelectorAll('.row3'), { opacity: k >= 2 ? 1 : 0, duration: .5 }, .2);
+    if (k <= 2) put(this.sheet, tl, 70, 165, 1780, { from: 'up', rot: 0, rin: 0 }); else put(this.sheet, tl, 210, 150, 1000, { rot: -1 });
+    tl.to(this.sheet.querySelectorAll('.hp'), { opacity: k === 1 ? 1 : 0, duration: .4 }, .2);
+    tl.to(this.sheet.querySelectorAll('.hl'), { opacity: k === 2 ? 1 : 0, duration: .4 }, .2);
+    if (k === 1) put(this.prior, tl, 640, 740, 420, { from: 'up', rot: -2, at: .3 }); else hide(this.prior, tl);
+    if (k === 2) { const e = !this.cards._on; put(this.cards, tl, 0, 0, 1920, { from: 'none', rin: 0, at: .2 }); if (e) tl.fromTo(this.cards.querySelectorAll('.bs'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .8, stagger: .1 }, .6); }
+    else hide(this.cards, tl);
     if (k >= 3) put(this.markov, tl, 300, k === 3 ? 560 : 535, k === 3 ? 1500 : 1000, { from: 'up', rot: .5, at: .3 }); else hide(this.markov, tl);
     if (k >= 4) { const ee = !this.trend._on; put(this.trend, tl, 830, 560, 1050, { from: 'right', rot: -.5, at: .3 }); put(this.markov, tl, 40, 620, 680, { rot: 1 }); if (ee) tl.fromTo(this.trend.querySelectorAll('.stp'), { opacity: 0, scale: 1.6, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, stagger: .18, duration: .35, ease: 'power4.in' }, 1); }
     else hide(this.trend, tl);
   },
-  reset() { gsap.set(this.sheet.querySelectorAll('.row2,.row3'), { opacity: 0 }); }
+  reset() { gsap.set(this.sheet.querySelectorAll('.hp,.hl'), { opacity: 0 }); }
 });
 
 /* ============ TOURS are in tour.js ============ */
