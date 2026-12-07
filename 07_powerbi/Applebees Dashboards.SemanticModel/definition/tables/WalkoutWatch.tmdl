@@ -1,0 +1,98 @@
+table WalkoutWatch
+	lineageTag: 8a383858-c3ac-565b-b040-b14c3a4978db
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 43761f79-d4f3-5893-a5f4-ef46fdf6cf59
+		summarizeBy: none
+		sourceColumn: location_id
+
+	column 'Walkout week'
+		dataType: dateTime
+		formatString: mmm d
+		lineageTag: 8a7a5a64-b703-5d87-9d03-2a9f255332b3
+		summarizeBy: none
+		sourceColumn: Walkout week
+
+	column ww_checks
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 39c9a34d-aeb1-50b7-ba57-78de2f256b51
+		summarizeBy: none
+		sourceColumn: ww_checks
+
+	column ww_walkouts
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7a7b2c59-04da-5471-adec-80883003709b
+		summarizeBy: none
+		sourceColumn: ww_walkouts
+
+	column 'Walkouts per 1,000 (week)'
+		dataType: double
+		formatString: #,0.0
+		lineageTag: f71af667-4d74-5792-be80-91be279d6251
+		summarizeBy: none
+		sourceColumn: Walkouts per 1,000 (week)
+
+	column chain_p90
+		dataType: double
+		isHidden
+		lineageTag: 3b5b9563-8276-54bf-ab78-a4927e91c050
+		summarizeBy: none
+		sourceColumn: chain_p90
+
+	column 'Above chain p90'
+		dataType: boolean
+		lineageTag: 6cf830ea-133d-5f9d-ae66-33b59090cb66
+		summarizeBy: none
+		sourceColumn: Above chain p90
+
+	measure 'Store walkouts per 1,000' = DIVIDE ( SUM ( WalkoutWatch[ww_walkouts] ) * 1000, SUM ( WalkoutWatch[ww_checks] ) )
+		formatString: #,0.0
+		displayFolder: Walkouts
+		lineageTag: f21ce9f8-31f1-5783-ac00-db92896443c3
+
+	measure 'Chain walkout p90' = CALCULATE ( MAX ( WalkoutWatch[chain_p90] ), REMOVEFILTERS () )
+		formatString: #,0.0
+		displayFolder: Walkouts
+		lineageTag: 244d1ee9-2c13-5ee7-b058-8ab80daf6aba
+
+	measure 'Walkout weeks above p90' = COALESCE ( CALCULATE ( COUNTROWS ( WalkoutWatch ), WalkoutWatch[Above chain p90] = TRUE () ), 0 )
+		formatString: #,0
+		displayFolder: Walkouts
+		lineageTag: 3fc282cd-f636-542d-a3e8-c6b1522eacae
+
+	measure 'Stores above walkout p90' = COALESCE ( SUMX ( VALUES ( Store[location_id] ), IF ( [Store walkouts per 1,000] > [Chain walkout p90], 1 ) ), 0 )
+		formatString: #,0
+		displayFolder: Walkouts
+		lineageTag: f28f10d3-7ae7-5a29-b7b6-f2a62c6184ee
+
+	measure 'Walkout text colour' = IF ( [Store walkouts per 1,000] > [Chain walkout p90], "#B23A2E", "#2E2724" )
+		displayFolder: Formatting
+		lineageTag: 6f65d562-6a01-57f2-abc0-8b29affcc813
+
+	measure 'Walkout colour' = IF ( [Store walkouts per 1,000] > [Chain walkout p90], "#B23A2E", "#B5AAA0" )
+		displayFolder: Formatting
+		lineageTag: 959757f0-43ab-5c29-870b-44b73f617d4a
+
+	partition WalkoutWatch = m
+		mode: import
+		source =
+				let
+				    // stark_final.walkout_watch (walkouts per 1,000 checks per restaurant and week vs the chain 90th percentile)
+				    Sql = Text.Replace("SELECT location_id, week_start, checks, walkouts, CAST(per_1000 AS DOUBLE) AS per_1000, CAST(chain_p90 AS DOUBLE) AS chain_p90, above_p90#(lf)FROM workspace.stark_final.walkout_watch", "{cat}", Catalog),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\WalkoutWatch.parquet")),
+				    Selected = Table.SelectColumns(Source, {"location_id", "week_start", "checks", "walkouts", "per_1000", "chain_p90", "above_p90"}),
+				    Renamed = Table.RenameColumns(Selected, {{"week_start", "Walkout week"}, {"checks", "ww_checks"}, {"walkouts", "ww_walkouts"}, {"per_1000", "Walkouts per 1,000 (week)"}, {"above_p90", "Above chain p90"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"location_id", Int64.Type}, {"Walkout week", type date}, {"ww_checks", Int64.Type}, {"ww_walkouts", Int64.Type}, {"Walkouts per 1,000 (week)", type number}, {"chain_p90", type number}, {"Above chain p90", type logical}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

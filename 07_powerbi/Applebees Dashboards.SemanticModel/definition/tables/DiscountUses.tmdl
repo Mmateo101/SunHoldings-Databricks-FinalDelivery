@@ -1,0 +1,147 @@
+table DiscountUses
+	lineageTag: 87042b2b-4d2d-5026-a839-f029e8432366
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 43761f79-d4f3-5893-a5f4-ef46fdf6cf59
+		summarizeBy: none
+		sourceColumn: location_id
+
+	column business_date
+		dataType: dateTime
+		isHidden
+		lineageTag: f0cdede1-e96c-57e8-a7e7-78c6d970d79f
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column revenue_center_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 720ab31c-c666-5eb6-83e5-be7beb3cde39
+		summarizeBy: none
+		sourceColumn: revenue_center_id
+
+	column discount_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a31eea1d-3b35-554d-8f19-6553acf83df1
+		summarizeBy: none
+		sourceColumn: discount_id
+
+	column Approval
+		dataType: string
+		lineageTag: 25a30bad-37a1-59d8-8465-0883d4c6288d
+		summarizeBy: none
+		sourceColumn: Approval
+
+	column uses
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 35a74f97-edbb-5bba-85de-0ac7d365bbae
+		summarizeBy: none
+		sourceColumn: uses
+
+	column discount_amount
+		dataType: double
+		isHidden
+		lineageTag: 4958367d-7933-52fb-92d7-ef94d8ce160e
+		summarizeBy: none
+		sourceColumn: discount_amount
+
+	column positive_amount
+		dataType: double
+		isHidden
+		lineageTag: f1e03944-3c70-57a5-8cfc-5d49d94428e7
+		summarizeBy: none
+		sourceColumn: positive_amount
+
+	measure 'Code uses' = SUM ( DiscountUses[uses] )
+		formatString: #,0
+		displayFolder: Discount codes
+		lineageTag: 92713199-2090-5867-ae00-ceb0a233fce7
+
+	measure 'Code amount' = SUM ( DiscountUses[discount_amount] )
+		formatString: \$#,0
+		displayFolder: Discount codes
+		lineageTag: ebb98c5a-24ee-519c-9394-76013d1bcf81
+
+	measure 'Discounts without a manager' = COALESCE ( CALCULATE ( [Code uses], DiscountUses[Approval] = "No manager recorded" ), 0 )
+		formatString: #,0
+		displayFolder: Discount codes
+		lineageTag: c917622e-b75a-5f27-a433-d1403969e641
+
+	measure 'Self-approved or unrecorded uses' = CALCULATE ( [Code uses], KEEPFILTERS ( DiscountUses[Approval] <> "Approved by another person" ) )
+		formatString: #,0
+		displayFolder: Discount codes
+		lineageTag: 99239a9a-7517-5f41-83dc-e256dbb9c084
+
+	measure 'Top 12 code amount' =
+			VAR amt = [Code amount]
+			VAR r = RANKX ( ALLSELECTED ( Discount[Code] ), CALCULATE ( [Code amount], REMOVEFILTERS ( Discount[Meaning confidence] ) ), , DESC )
+			RETURN IF ( NOT ISBLANK ( amt ) && r <= 12, amt )
+		formatString: \$#,0
+		displayFolder: Discount codes
+		lineageTag: 4b505856-33a6-5fc7-af61-d2131629ed67
+
+	measure 'Top 10 check-level amount' =
+			VAR amt = CALCULATE ( [Code amount], KEEPFILTERS ( Discount[Level] = "check" ) )
+			VAR r = RANKX ( ALLSELECTED ( Discount[Code] ), CALCULATE ( [Code amount], Discount[Level] = "check" ), , DESC )
+			RETURN IF ( NOT ISBLANK ( amt ) && r <= 10, amt )
+		formatString: \$#,0
+		displayFolder: Discount codes
+		lineageTag: 5eac8e9e-62cf-54e1-ad45-3584e0871bf2
+
+	measure 'Top 10 item-level amount' =
+			VAR amt = CALCULATE ( [Code amount], KEEPFILTERS ( Discount[Level] = "item" ) )
+			VAR r = RANKX ( ALLSELECTED ( Discount[Code] ), CALCULATE ( [Code amount], Discount[Level] = "item" ), , DESC )
+			RETURN IF ( NOT ISBLANK ( amt ) && r <= 10, amt )
+		formatString: \$#,0
+		displayFolder: Discount codes
+		lineageTag: 8a897e30-308f-5dec-8dd5-ac66bc963164
+
+	measure 'Codes used' = DISTINCTCOUNT ( DiscountUses[discount_id] )
+		formatString: #,0
+		displayFolder: Discount codes
+		lineageTag: d7f0022e-f282-58c2-a3fb-6e79549baffc
+
+	measure 'Codes without a public definition' = COALESCE ( CALCULATE ( COUNTROWS ( Discount ), Discount[Meaning confidence] = "Not found online" ), 0 )
+		formatString: #,0
+		displayFolder: Discount codes
+		lineageTag: 14963764-d8b7-51f6-a7f9-5c5b3997655b
+
+	measure 'Money on unconfirmed codes' = CALCULATE ( [Code amount], Discount[Meaning confidence] = "Not found online" )
+		formatString: \$#,0
+		displayFolder: Discount codes
+		lineageTag: 8bfcbff1-fe6a-5498-a3ff-165e7909e415
+
+	measure 'Unconfirmed share of code money' = DIVIDE ( [Money on unconfirmed codes], [Code amount] )
+		formatString: 0.00%
+		displayFolder: Discount codes
+		lineageTag: 8ad3021a-961a-58bd-9475-69f12b8fb31b
+
+	measure Walkouts = COALESCE ( CALCULATE ( [Code uses], Discount[Code] = "WALKOUT" ), 0 )
+		formatString: #,0
+		displayFolder: Restaurant health
+		lineageTag: d07b356b-283f-540f-a7a6-59042fbaa988
+
+	partition DiscountUses = m
+		mode: import
+		source =
+				let
+				    // Risk ds_discount_usage / ds_top_codes / ds_key_codes + General ds_top_discounts(_level) (gold.discount_events)
+				    Sql = Text.Replace("SELECT e.location_id, e.business_date, c.revenue_center_id, e.discount_id,#(lf)  CASE WHEN e.manager_id = 0 THEN 'No manager recorded'#(lf)    WHEN e.manager_id = e.discount_employee_id THEN 'Self-approved'#(lf)    ELSE 'Approved by another person' END AS approval_type,#(lf)  count(*) AS uses, CAST(sum(e.amount) AS DOUBLE) AS discount_amount,#(lf)  CAST(sum(CASE WHEN e.amount > 0 THEN e.amount ELSE 0 END) AS DOUBLE) AS positive_amount#(lf)FROM {cat}.gold.discount_events e#(lf)JOIN {cat}.silver.checks c USING (location_id, business_date, check_id)#(lf)GROUP BY ALL", "{cat}", Catalog),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\DiscountUses.parquet")),
+				    Selected = Table.SelectColumns(Source, {"location_id", "business_date", "revenue_center_id", "discount_id", "approval_type", "uses", "discount_amount", "positive_amount"}),
+				    Renamed = Table.RenameColumns(Selected, {{"approval_type", "Approval"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"location_id", Int64.Type}, {"business_date", type date}, {"revenue_center_id", Int64.Type}, {"discount_id", Int64.Type}, {"Approval", type text}, {"uses", Int64.Type}, {"discount_amount", type number}, {"positive_amount", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

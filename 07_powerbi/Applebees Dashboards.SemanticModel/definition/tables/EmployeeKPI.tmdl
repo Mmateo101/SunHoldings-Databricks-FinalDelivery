@@ -1,0 +1,232 @@
+table EmployeeKPI
+	lineageTag: 021ec26f-f827-5fb8-bf45-aac31787deeb
+
+	column employee_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cacf10a6-48d2-5447-bb4a-0bc0d16d5d18
+		summarizeBy: none
+		sourceColumn: employee_id
+
+	column Employee
+		dataType: string
+		lineageTag: b91fc7fb-8623-518c-a799-ddee65ad0e8d
+		summarizeBy: none
+		sourceColumn: Employee
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 43761f79-d4f3-5893-a5f4-ef46fdf6cf59
+		summarizeBy: none
+		sourceColumn: location_id
+
+	column 'Employee store'
+		dataType: string
+		lineageTag: 81f2d2bd-e5ec-5851-bb9e-d8dfc08a2654
+		summarizeBy: none
+		sourceColumn: Employee store
+
+	column 'Employee status'
+		dataType: string
+		lineageTag: 58aa1f02-16f5-5a81-9392-cea69846f116
+		summarizeBy: none
+		sourceColumn: Employee status
+
+	column Group
+		dataType: string
+		lineageTag: 434eae63-8f38-53e6-ba01-b750870d95a2
+		summarizeBy: none
+		sourceColumn: Group
+
+	column 'Employee checks'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6c1f9048-c45d-5a1b-8484-881a0d231745
+		summarizeBy: none
+		sourceColumn: Employee checks
+
+	column 'Employee gross sales'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 0c01758c-4ba4-5ba1-a547-84625f16b1b0
+		summarizeBy: none
+		sourceColumn: Employee gross sales
+
+	column discount_uses
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e6f62944-0701-5787-a53c-538cef6c58ea
+		summarizeBy: none
+		sourceColumn: discount_uses
+
+	column 'Employee discount amount'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: ada60097-46b1-580e-9572-3d1d832355dd
+		summarizeBy: none
+		sourceColumn: Employee discount amount
+
+	column 'Employee self-approved'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 927e294e-4a10-55ce-a924-4aade9e727ca
+		summarizeBy: none
+		sourceColumn: Employee self-approved
+
+	column 'Employee discount rate'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: c0b8e311-987a-5421-9a19-3263fee22b62
+		summarizeBy: none
+		sourceColumn: Employee discount rate
+
+	column 'Discounts per 100 checks'
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 857e4616-1f4e-54ea-9bbd-8ed86fd9f45c
+		summarizeBy: none
+		sourceColumn: Discounts per 100 checks
+
+	column 'Active weeks'
+		dataType: int64
+		formatString: #,0
+		lineageTag: dcd37b0b-b73d-53a3-98ff-2acdfb219cf2
+		summarizeBy: none
+		sourceColumn: Active weeks
+
+	column card_tips
+		dataType: double
+		isHidden
+		lineageTag: d669006d-52f2-52db-91c2-e2ef47271269
+		summarizeBy: none
+		sourceColumn: card_tips
+
+	column card_billed
+		dataType: double
+		isHidden
+		lineageTag: 3e70c426-1ea8-5720-9e82-d1dd3d57a94f
+		summarizeBy: none
+		sourceColumn: card_billed
+
+	column 'Employee card tip rate'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: cd1b67ed-3a0e-5db5-aaca-21afb4b46630
+		summarizeBy: none
+		sourceColumn: Employee card tip rate
+
+	column 'Money above median'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: d4644361-ea60-513f-80e4-372145444cc9
+		summarizeBy: none
+		sourceColumn: Money above median
+
+	column outlier_threshold
+		dataType: double
+		isHidden
+		lineageTag: 25ea6c56-5f05-57f8-9d6a-5c1efe3b5427
+		summarizeBy: none
+		sourceColumn: outlier_threshold
+
+	column 'Store median rate'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 768bc678-d04d-5345-8bb0-b7e191a70d70
+		summarizeBy: none
+		sourceColumn: Store median rate
+
+	measure 'Eligible employees' = COUNTROWS ( EmployeeKPI )
+		formatString: #,0
+		displayFolder: Employees
+		lineageTag: 654fd389-387f-58a9-b931-57dbfdc91232
+
+	measure 'Outlier employees' = COALESCE ( CALCULATE ( COUNTROWS ( EmployeeKPI ), EmployeeKPI[Employee status] = "Outlier" ), 0 )
+		formatString: #,0
+		displayFolder: Employees
+		lineageTag: 94276563-88bb-57f5-91b8-33ba601b5796
+
+	measure 'Money above median rate' = CALCULATE ( SUM ( EmployeeKPI[Money above median] ), EmployeeKPI[Employee status] = "Outlier" )
+		formatString: \$#,0
+		displayFolder: Employees
+		lineageTag: b454a4e4-964b-5f4a-9c84-67af201beb9d
+
+	measure 'Median employee rate' = MAX ( EmployeeKPI[Store median rate] )
+		formatString: 0.00%
+		displayFolder: Employees
+		lineageTag: 6d3a361b-bca2-5ce5-a01e-6ead8a684517
+
+	measure 'Employee outlier cutoff' = MAX ( EmployeeKPI[outlier_threshold] )
+		formatString: 0.00%
+		displayFolder: Employees
+		lineageTag: 6194e5a9-de53-58c5-a7d8-a13423fe9ab6
+
+	measure 'Group discounts per 100 checks' = DIVIDE ( SUM ( EmployeeKPI[discount_uses] ) * 100, SUM ( EmployeeKPI[Employee checks] ) )
+		formatString: #,0.0
+		displayFolder: Employees
+		lineageTag: 1b96f1c6-e536-5323-9433-113e8802ab80
+
+	measure 'Average weeks active' = AVERAGE ( EmployeeKPI[Active weeks] )
+		formatString: #,0.0
+		displayFolder: Employees
+		lineageTag: ba6cc386-61e6-5e6a-a177-a1ef74f09e11
+
+	measure 'Group card tip rate' = DIVIDE ( SUM ( EmployeeKPI[card_tips] ), SUM ( EmployeeKPI[card_billed] ) )
+		formatString: 0.00%
+		displayFolder: Employees
+		lineageTag: 8248cc23-b539-5509-acf0-882f9a144771
+
+	measure 'Employee check count' = SUM ( EmployeeKPI[Employee checks] )
+		formatString: #,0
+		displayFolder: Employees
+		lineageTag: 589b4ead-a08b-563a-bad5-e81730168b2a
+
+	measure 'Employee rate' = MAX ( EmployeeKPI[Employee discount rate] )
+		formatString: 0.00%
+		displayFolder: Employees
+		lineageTag: a4ad65b9-717e-568a-975d-f1145f54c7eb
+
+	measure 'Full-period discount rate' = IF ( HASONEVALUE ( Employee[Employee ID] ), MAX ( EmployeeKPI[Employee discount rate] ) )
+		formatString: 0.00%
+		displayFolder: Employee detail
+		lineageTag: 6ca08e87-0f9a-5de7-948a-261604cbac70
+
+	measure 'Full-period store median' = IF ( HASONEVALUE ( Employee[Employee ID] ), MAX ( EmployeeKPI[Store median rate] ) )
+		formatString: 0.00%
+		displayFolder: Employee detail
+		lineageTag: 2f1b64c6-8eac-5a03-9e57-48f09d68dae4
+
+	measure 'Full-period discounts per 100 checks' = IF ( HASONEVALUE ( Employee[Employee ID] ), MAX ( EmployeeKPI[Discounts per 100 checks] ) )
+		formatString: #,0.0
+		displayFolder: Employee detail
+		lineageTag: 3200d23c-19df-5c40-ae3d-244ce25df0d4
+
+	measure 'Full-period money above median' = IF ( HASONEVALUE ( Employee[Employee ID] ), SUM ( EmployeeKPI[Money above median] ) )
+		formatString: \$#,0
+		displayFolder: Employee detail
+		lineageTag: 6d6c2634-6e5d-535a-ae75-e8e8772baca9
+
+	measure 'Full-period status' = IF ( HASONEVALUE ( Employee[Employee ID] ), COALESCE ( SELECTEDVALUE ( EmployeeKPI[Employee status] ), "Not eligible" ) )
+		displayFolder: Employee detail
+		lineageTag: 592c1c21-ad91-5407-944d-ceca36928731
+
+	partition EmployeeKPI = m
+		mode: import
+		source =
+				let
+				    // Risk ds_employee_kpi / ds_employee_watchlist / ds_outlier_compare (semantic.kpi_employee, eligible employees)
+				    Sql = Text.Replace("SELECT employee_id, employee_name, location_id, location_name, CASE WHEN is_outlier THEN 'Outlier' ELSE 'Within range' END AS status,#(lf)  CASE WHEN is_outlier THEN 'Outlier employees' ELSE 'Other employees' END AS employee_group,#(lf)  checks, gross_sales, discount_uses, CAST(discount_amount AS DOUBLE) AS discount_amount, self_approved_uses, discount_rate,#(lf)  discount_uses_per_100_checks, active_weeks, card_tips, card_billed, card_tip_rate, CAST(excess_discount_vs_median AS DOUBLE) AS excess_discount_vs_median,#(lf)  outlier_threshold, peer_median_rate#(lf)FROM {cat}.semantic.kpi_employee WHERE is_kpi_eligible", "{cat}", Catalog),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\EmployeeKPI.parquet")),
+				    Selected = Table.SelectColumns(Source, {"employee_id", "employee_name", "location_id", "location_name", "status", "employee_group", "checks", "gross_sales", "discount_uses", "discount_amount", "self_approved_uses", "discount_rate", "discount_uses_per_100_checks", "active_weeks", "card_tips", "card_billed", "card_tip_rate", "excess_discount_vs_median", "outlier_threshold", "peer_median_rate"}),
+				    Renamed = Table.RenameColumns(Selected, {{"employee_name", "Employee"}, {"location_name", "Employee store"}, {"status", "Employee status"}, {"employee_group", "Group"}, {"checks", "Employee checks"}, {"gross_sales", "Employee gross sales"}, {"discount_amount", "Employee discount amount"}, {"self_approved_uses", "Employee self-approved"}, {"discount_rate", "Employee discount rate"}, {"discount_uses_per_100_checks", "Discounts per 100 checks"}, {"active_weeks", "Active weeks"}, {"card_tip_rate", "Employee card tip rate"}, {"excess_discount_vs_median", "Money above median"}, {"peer_median_rate", "Store median rate"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"employee_id", Int64.Type}, {"Employee", type text}, {"location_id", Int64.Type}, {"Employee store", type text}, {"Employee status", type text}, {"Group", type text}, {"Employee checks", Int64.Type}, {"Employee gross sales", type number}, {"discount_uses", Int64.Type}, {"Employee discount amount", type number}, {"Employee self-approved", Int64.Type}, {"Employee discount rate", type number}, {"Discounts per 100 checks", type number}, {"Active weeks", Int64.Type}, {"card_tips", type number}, {"card_billed", type number}, {"Employee card tip rate", type number}, {"Money above median", type number}, {"outlier_threshold", type number}, {"Store median rate", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

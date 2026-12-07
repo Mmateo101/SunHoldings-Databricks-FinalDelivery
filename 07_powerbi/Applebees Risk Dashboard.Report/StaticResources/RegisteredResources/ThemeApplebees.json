@@ -1,0 +1,64 @@
+{
+  "name": "Applebees Warm",
+  "dataColors": [
+    "#4F5B66",
+    "#C2873B",
+    "#8C9A7E",
+    "#9C6B4E",
+    "#D9BFA0",
+    "#6E7F8D",
+    "#B5AAA0",
+    "#B23A2E"
+  ],
+  "foreground": "#2E2724",
+  "foregroundNeutralSecondary": "#7A6D64",
+  "foregroundNeutralTertiary": "#B5AAA0",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F3EEE8",
+  "backgroundNeutral": "#E6DDD3",
+  "tableAccent": "#3A2F29",
+  "good": "#6B8F5E",
+  "neutral": "#D48A3A",
+  "bad": "#B23A2E",
+  "maximum": "#8E5536",
+  "center": "#D9B48E",
+  "minimum": "#F6EFE6",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Bold",
+      "fontSize": 22,
+      "color": "#2E2724"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#2E2724"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 10,
+      "color": "#2E2724"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 9,
+      "color": "#2E2724"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
+  "themeCollection": {
+    "customTheme": {
+      "name": "ThemeApplebees.json",
+      "reportVersionAtImport": {
+        "visual": "2.4.0",
+        "report": "3.3.0",
+        "page": "2.1.0"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "ThemeApplebees.json",
+          "path": "ThemeApplebees.json",
+          "type": "Image"
+        },
+        {
+          "name": "applebees.png",
+          "path": "applebees.png",
+          "type": "Image"
+        },
+        {
+          "name": "sun_holdings.png",
+          "path": "sun_holdings.png",
+          "type": "Image"
+        },
+        {
+          "name": "databricks.png",
+          "path": "databricks.png",
+          "type": "Image"
+        },
+        {
+          "name": "tec.png",
+          "path": "tec.png",
+          "type": "Image"
+        },
+        {
+          "name": "menu_ink.png",
+          "path": "menu_ink.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "publicCustomVisuals": [
+    "sankey02300D1BE6F5427989F3DE31CCA9E0F32020"
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  }
+}
