@@ -1,0 +1,14 @@
+table 'Review weeks'
+	lineageTag: d7055882-9b7e-513f-84a8-9d779fdf27f2
+
+	column 'Review week'
+		dataType: dateTime
+		formatString: ddd mmm d, yyyy
+		lineageTag: 17962b4b-df02-5ad2-a9f1-66f4feda6189
+		summarizeBy: none
+		sourceColumn: [Review week]
+
+	partition 'Review weeks' = calculated
+		mode: import
+		source =
+				DISTINCT ( SELECTCOLUMNS ( ReviewList, "Review week", ReviewList[Week starting] ) )

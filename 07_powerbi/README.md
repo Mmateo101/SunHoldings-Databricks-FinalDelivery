@@ -1,4 +1,20 @@
-# 07 · Power BI version of the dashboards (.pbip)
+# 07 · Power BI dashboards (.pbip)
+
+This folder holds **three Power BI projects**. Open any `.pbip` in Power BI Desktop.
+
+| Project | Pages | Model | Generator | Details |
+|---|---|---|---|---|
+| `Sun Holdings Fraud Analysis.pbip` | 9: the three HTML dashboards (General 4 · Risk 4 · Employee expedient 1), same KPIs and names as 02–04 | `Sun Holdings Fraud Analysis.SemanticModel` (final tables `employee_risk_week`, `manager_risk_week`; people anonymized in the SQL) | `tools/` | this file, below |
+| `Applebees General Dashboard.pbip` | cover + 7: chain overview, restaurant health, sales, discounts, codes, gratuity & voids, items | `Applebees Dashboards.SemanticModel` (shared by both reports; open one at a time) | `tools_applebees/` | [README_applebees.md](README_applebees.md) |
+| `Applebees Risk Dashboard.pbip` | cover + 9: risk overview, restaurant risk, review list, employee detail, employees, managers, outliers, approvals & AI case files, how the model works | same shared model | `tools_applebees/` | [README_applebees.md](README_applebees.md) |
+
+All three validate against the official PBIR schemas (0 errors). The two Applebees reports were also tested against the engine
+(181 visuals, 0 errors, 0 empty, local snapshot). Connection: every model has `Host` and `HTTP path` parameters with placeholders;
+set them to your workspace and SQL warehouse, then **Refresh** and sign in with a Databricks personal access token.
+
+---
+
+## Sun Holdings Fraud Analysis (9 pages)
 
 One Power BI project, **Sun Holdings Fraud Analysis**, with the three HTML dashboards as 9 pages:
 

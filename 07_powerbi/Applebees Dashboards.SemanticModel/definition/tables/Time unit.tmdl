@@ -1,0 +1,43 @@
+table 'Time unit'
+	lineageTag: a7469c31-eb39-50c2-a837-4957065ed0bd
+
+	column 'Time unit'
+		dataType: string
+		lineageTag: 87c3910d-5026-5875-a272-dfc396cb9cf6
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Time unit order'
+
+		relatedColumnDetails
+			groupByColumn: 'Time unit fields'
+
+	column 'Time unit fields'
+		dataType: string
+		isHidden
+		lineageTag: c7fb1565-6d85-5d40-b818-767f79d0c87f
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Time unit order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+	column 'Time unit order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f31cb04c-1af2-5757-a518-1886e6de1eb9
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+	partition 'Time unit' = calculated
+		mode: import
+		source =
+				{
+					("Day", NAMEOF ( 'Calendar'[Date] ), 0),
+					("Week", NAMEOF ( 'Calendar'[Week] ), 1),
+					("Month", NAMEOF ( 'Calendar'[Month] ), 2)
+				}

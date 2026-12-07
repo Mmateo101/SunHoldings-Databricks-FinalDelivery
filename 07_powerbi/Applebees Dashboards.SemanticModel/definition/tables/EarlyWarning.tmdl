@@ -1,0 +1,73 @@
+table EarlyWarning
+	lineageTag: cf55ac33-126c-55c4-98b9-f6f3a6fe136a
+
+	column 'Warning week'
+		dataType: dateTime
+		formatString: mmm d
+		lineageTag: 27ff86c9-5045-536d-a096-67e2a201f873
+		summarizeBy: none
+		sourceColumn: Warning week
+
+	column rising
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 50070cf5-0bb0-52ac-b3e0-126864333626
+		summarizeBy: none
+		sourceColumn: rising
+
+	column rising_then_p1
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a08e249a-636c-57e8-b136-8484c9e8c671
+		summarizeBy: none
+		sourceColumn: rising_then_p1
+
+	column others
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c62f97e3-ecb5-5681-8eb7-39c160773194
+		summarizeBy: none
+		sourceColumn: others
+
+	column others_then_p1
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 264b1231-a1cf-5a2e-8896-7f238f3186c9
+		summarizeBy: none
+		sourceColumn: others_then_p1
+
+	measure 'Rising that became high priority' = DIVIDE ( SUM ( EarlyWarning[rising_then_p1] ), SUM ( EarlyWarning[rising] ) )
+		formatString: 0.0%
+		displayFolder: Risk model
+		lineageTag: b4ef0b77-6015-5a99-9403-56e2d0e7c2ea
+
+	measure 'Others that became high priority' = DIVIDE ( SUM ( EarlyWarning[others_then_p1] ), SUM ( EarlyWarning[others] ) )
+		formatString: 0.0%
+		displayFolder: Risk model
+		lineageTag: f440c291-b841-52ce-a0a2-03d103242659
+
+	measure 'Early warning lift' = DIVIDE ( [Rising that became high priority], [Others that became high priority] )
+		formatString: #,0.0"x"
+		displayFolder: Risk model
+		lineageTag: 3a514926-83d1-5b2e-a842-b3a65ac87a17
+
+	partition EarlyWarning = m
+		mode: import
+		source =
+				let
+				    // stark_final.early_warning (do rising employees become priority 1 within 4 weeks?)
+				    Sql = Text.Replace("SELECT week_start, rising, rising_then_p1, others, others_then_p1 FROM workspace.stark_final.early_warning", "{cat}", Catalog),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\EarlyWarning.parquet")),
+				    Selected = Table.SelectColumns(Source, {"week_start", "rising", "rising_then_p1", "others", "others_then_p1"}),
+				    Renamed = Table.RenameColumns(Selected, {{"week_start", "Warning week"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Warning week", type date}, {"rising", Int64.Type}, {"rising_then_p1", Int64.Type}, {"others", Int64.Type}, {"others_then_p1", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,69 @@
+table Discount
+	lineageTag: 8f715d93-d1dd-561c-a857-7cb2275ed3aa
+
+	column discount_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a31eea1d-3b35-554d-8f19-6553acf83df1
+		summarizeBy: none
+		sourceColumn: discount_id
+
+	column Code
+		dataType: string
+		lineageTag: 1685cabe-36f7-5438-9abe-598546ebe045
+		summarizeBy: none
+		sourceColumn: Code
+
+	column Level
+		dataType: string
+		lineageTag: 86c6e8bb-a3d8-5138-8d26-4488205e5e10
+		summarizeBy: none
+		sourceColumn: Level
+
+	column 'Meaning confidence'
+		dataType: string
+		lineageTag: 197cf24b-cb6d-58a0-84dd-cb599e6103c5
+		summarizeBy: none
+		sourceColumn: Meaning confidence
+
+	column 'Research status'
+		dataType: string
+		lineageTag: 4bdab7bb-68fa-561a-b1c6-7b6e60540718
+		summarizeBy: none
+		sourceColumn: Research status
+
+	column 'Program scope'
+		dataType: string
+		lineageTag: 2322af06-71fa-5272-9e0b-21dac8b7a8bf
+		summarizeBy: none
+		sourceColumn: Program scope
+
+	column 'When used'
+		dataType: string
+		lineageTag: 7f72d9ff-869c-5785-b159-8a253e729bbb
+		summarizeBy: none
+		sourceColumn: When used
+
+	column 'What the research found'
+		dataType: string
+		lineageTag: 4268f0ea-b823-5641-9a6c-c4f5dea1f031
+		summarizeBy: none
+		sourceColumn: What the research found
+
+	partition Discount = m
+		mode: import
+		source =
+				let
+				    // semantic.dim_discount (ds_codes, ds_codes_unconfirmed)
+				    Sql = Text.Replace("SELECT discount_id, discount_name, discount_level, research_confidence, research_status, program_scope, presence_pattern,#(lf)  left(web_meaning, 220) AS web_meaning#(lf)FROM {cat}.semantic.dim_discount", "{cat}", Catalog),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\Discount.parquet")),
+				    Selected = Table.SelectColumns(Source, {"discount_id", "discount_name", "discount_level", "research_confidence", "research_status", "program_scope", "presence_pattern", "web_meaning"}),
+				    Renamed = Table.RenameColumns(Selected, {{"discount_name", "Code"}, {"discount_level", "Level"}, {"research_confidence", "Meaning confidence"}, {"research_status", "Research status"}, {"program_scope", "Program scope"}, {"presence_pattern", "When used"}, {"web_meaning", "What the research found"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"discount_id", Int64.Type}, {"Code", type text}, {"Level", type text}, {"Meaning confidence", type text}, {"Research status", type text}, {"Program scope", type text}, {"When used", type text}, {"What the research found", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

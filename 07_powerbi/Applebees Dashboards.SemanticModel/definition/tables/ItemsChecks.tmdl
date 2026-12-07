@@ -1,0 +1,120 @@
+table ItemsChecks
+	lineageTag: 1d1a52da-8e35-53f4-add5-a93364fa3e53
+
+	column business_date
+		dataType: dateTime
+		isHidden
+		lineageTag: f0cdede1-e96c-57e8-a7e7-78c6d970d79f
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column hour
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8a9f9e08-974e-5855-af46-32745b700ba2
+		summarizeBy: none
+		sourceColumn: hour
+
+	column revenue_center_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 720ab31c-c666-5eb6-83e5-be7beb3cde39
+		summarizeBy: none
+		sourceColumn: revenue_center_id
+
+	column 'Guests on the check'
+		dataType: string
+		lineageTag: 9a2710fc-50d2-5a59-8c78-d26d80851b19
+		summarizeBy: none
+		sourceColumn: Guests on the check
+		sortByColumn: 'Guests order'
+
+	column items_on_check
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f5ae17a7-29d9-55a9-abf4-6ff15652b3f6
+		summarizeBy: none
+		sourceColumn: items_on_check
+
+	column checks
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 95e7eaa6-8f8a-581d-a311-7217d30fb1d3
+		summarizeBy: none
+		sourceColumn: checks
+
+	column items
+		dataType: double
+		isHidden
+		lineageTag: a7091c4c-26c9-5ae1-890f-f7809bed44eb
+		summarizeBy: none
+		sourceColumn: items
+
+	column items_sales
+		dataType: double
+		isHidden
+		lineageTag: b6059665-6e27-5758-9d0b-12d4516b03a6
+		summarizeBy: none
+		sourceColumn: items_sales
+
+	column 'Paid items on the check'
+		dataType: string
+		lineageTag: b99a1546-10c7-5e58-babb-3939edb910f9
+		summarizeBy: none
+		sourceColumn: Paid items on the check
+		sortByColumn: items_on_check
+
+	column 'Guests order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 704e78f1-b923-54ea-8152-d065a986f5ab
+		summarizeBy: none
+		sourceColumn: Guests order
+
+	measure 'Items per check' = DIVIDE ( SUM ( ItemsChecks[items] ), SUM ( ItemsChecks[checks] ) )
+		formatString: #,0.00
+		displayFolder: Items
+		lineageTag: 16e84915-ae22-5a1b-8883-88c76fbfdbfb
+
+	measure 'Average item price' = DIVIDE ( SUM ( ItemsChecks[items_sales] ), SUM ( ItemsChecks[items] ) )
+		formatString: \$#,0.00
+		displayFolder: Items
+		lineageTag: dbf639cc-abcd-59e3-88f8-466ad1cdec84
+
+	measure 'Paid items' = SUM ( ItemsChecks[items] )
+		formatString: #,0
+		displayFolder: Items
+		lineageTag: 9290ec6f-987a-550e-b37d-e58435a15f76
+
+	measure 'Paid item sales' = SUM ( ItemsChecks[items_sales] )
+		formatString: \$#,0
+		displayFolder: Items
+		lineageTag: a2c2dfdb-0718-5687-97c6-6d34bfc8c51a
+
+	measure 'Checks by paid items' = SUM ( ItemsChecks[checks] )
+		formatString: #,0
+		displayFolder: Items
+		lineageTag: 3d281e5f-3439-504b-99e3-ead66d01a8db
+
+	partition ItemsChecks = m
+		mode: import
+		source =
+				let
+				    // General ds_items_checks / ds_trend_items (no store column, as in the original)
+				    Sql = Text.Replace("WITH li AS (#(lf)  SELECT location_id, business_date, check_id,#(lf)    sum(CASE WHEN gross_price > 0 AND quantity > 0 AND major_cat_name <> 'MISC' THEN quantity ELSE 0 END) AS items,#(lf)    sum(CASE WHEN gross_price > 0 AND quantity > 0 AND major_cat_name <> 'MISC' THEN gross_price ELSE 0 END) AS items_sales#(lf)  FROM {cat}.silver.check_items#(lf)  GROUP BY ALL#(lf)),#(lf)base AS (#(lf)  SELECT f.business_date, hour(c.open_time) AS hour_of_day, c.revenue_center_id,#(lf)    CASE WHEN c.traffic_count <= 0 THEN 'Not recorded'#(lf)         WHEN c.traffic_count <= 3 THEN 'Up to 3 guests'#(lf)         WHEN c.traffic_count <= 6 THEN 'Over 3 to 6 guests'#(lf)         ELSE 'Over 6 guests' END AS party_size,#(lf)    coalesce(li.items, 0) AS items, coalesce(li.items_sales, 0) AS items_sales#(lf)  FROM {cat}.gold.check_facts f#(lf)  JOIN {cat}.silver.checks c USING (location_id, business_date, check_id)#(lf)  LEFT JOIN li USING (location_id, business_date, check_id)#(lf))#(lf)SELECT business_date, hour_of_day AS hour, revenue_center_id, party_size,#(lf)  CASE WHEN round(items) >= 15 THEN 15 ELSE CAST(round(items) AS INT) END AS items_on_check,#(lf)  count(*) AS checks, CAST(sum(items) AS DOUBLE) AS items, CAST(sum(items_sales) AS DOUBLE) AS items_sales#(lf)FROM base#(lf)GROUP BY ALL", "{cat}", Catalog),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\ItemsChecks.parquet")),
+				    Selected = Table.SelectColumns(Source, {"business_date", "hour", "revenue_center_id", "party_size", "items_on_check", "checks", "items", "items_sales"}),
+				    Renamed = Table.RenameColumns(Selected, {{"party_size", "Guests on the check"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"business_date", type date}, {"hour", Int64.Type}, {"revenue_center_id", Int64.Type}, {"Guests on the check", type text}, {"items_on_check", Int64.Type}, {"checks", Int64.Type}, {"items", type number}, {"items_sales", type number}}),
+				    Result = Table.AddColumn(Table.AddColumn(Typed, "Paid items on the check", each if [items_on_check] >= 15 then "15+" else Text.From([items_on_check]), type text), "Guests order", each List.PositionOf({"Up to 3 guests", "Over 3 to 6 guests", "Over 6 guests", "Not recorded"}, [Guests on the check]), Int64.Type)
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
