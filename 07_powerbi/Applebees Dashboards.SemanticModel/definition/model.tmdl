@@ -1,0 +1,42 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Parameters
+
+annotation PBI_QueryOrder = ["Host","HTTP path","Catalog","Data source","Local folder","Calendar","Store","Channel","Discount","Employee","Sales","Payments","MoneyFlow","DiscountUses","Voids","TipDistribution","ItemsChecks","ItemCategories","TopItems","StoreKPI","ManagerKPI","EmployeeKPI","ReviewList","Promotions","ModelTransitions","Signals","WalkoutWatch","EarlyWarning","ApprovalPairs","CaseFiles","Refresh info"]
+
+ref table Calendar
+ref table Store
+ref table Channel
+ref table Discount
+ref table Employee
+ref table Sales
+ref table Payments
+ref table MoneyFlow
+ref table DiscountUses
+ref table Voids
+ref table TipDistribution
+ref table ItemsChecks
+ref table ItemCategories
+ref table TopItems
+ref table StoreKPI
+ref table ManagerKPI
+ref table EmployeeKPI
+ref table ReviewList
+ref table Promotions
+ref table ModelTransitions
+ref table Signals
+ref table WalkoutWatch
+ref table EarlyWarning
+ref table ApprovalPairs
+ref table CaseFiles
+ref table Hour
+ref table 'Review weeks'
+ref table 'Time unit'
+ref table 'Refresh info'

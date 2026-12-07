@@ -1,0 +1,182 @@
+table StoreKPI
+	lineageTag: c87f4c94-2c82-5369-a469-59157ed61386
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 43761f79-d4f3-5893-a5f4-ef46fdf6cf59
+		summarizeBy: none
+		sourceColumn: location_id
+
+	column 'Store name'
+		dataType: string
+		lineageTag: a6d4cde7-25a6-5eb2-a9a6-16b9b8635d67
+		summarizeBy: none
+		sourceColumn: Store name
+
+	column 'Store status'
+		dataType: string
+		lineageTag: 8ddeeadb-681e-57f0-a6fc-c60a2a551535
+		summarizeBy: none
+		sourceColumn: Store status
+
+	column 'Store discount rate'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: d9a52a13-8fab-575d-a0ec-d390267287d0
+		summarizeBy: none
+		sourceColumn: Store discount rate
+
+	column 'Store gross sales'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: bc11653d-b65f-5e05-904a-e77daf99771e
+		summarizeBy: none
+		sourceColumn: Store gross sales
+
+	column 'Store discount amount'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 8b48aded-261b-5e9b-ad3e-abdbd1fd1b17
+		summarizeBy: none
+		sourceColumn: Store discount amount
+
+	column 'Store checks'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2824a0ac-6672-577c-9984-be38bd59f6b3
+		summarizeBy: none
+		sourceColumn: Store checks
+
+	column 'Store checks with a discount'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 2eaade27-4e8b-5fb8-b467-4ae6cac43fb1
+		summarizeBy: none
+		sourceColumn: Store checks with a discount
+
+	column 'Average discount'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 9a4e5d7a-54c4-5be5-aaf4-0a6ee6cdd971
+		summarizeBy: none
+		sourceColumn: Average discount
+
+	column 'Approving managers'
+		dataType: int64
+		formatString: #,0
+		lineageTag: b9b2036a-6cd4-5c78-bbba-10cde6d7f8f4
+		summarizeBy: none
+		sourceColumn: Approving managers
+
+	column 'Discounting employees'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 669c4bac-3017-54ac-9e90-2a462540fb14
+		summarizeBy: none
+		sourceColumn: Discounting employees
+
+	column 'Store discounts without a manager'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 75dd7931-4045-56b2-8c15-dd44d458abb6
+		summarizeBy: none
+		sourceColumn: Store discounts without a manager
+
+	column 'Self-approved discounts'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 15c16935-556b-5caf-84d0-f13f2cc2094d
+		summarizeBy: none
+		sourceColumn: Self-approved discounts
+
+	column 'Store voids'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 7c6d113b-0616-5446-81d2-32001a53346b
+		summarizeBy: none
+		sourceColumn: Store voids
+
+	column 'Store void amount'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: c121171f-8a3c-59e3-a233-81678f234ea1
+		summarizeBy: none
+		sourceColumn: Store void amount
+
+	column 'Store card tip rate'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 6469e2e7-18e2-5b0e-85ad-d2d423fc5777
+		summarizeBy: none
+		sourceColumn: Store card tip rate
+
+	column outlier_threshold
+		dataType: double
+		isHidden
+		lineageTag: 25ea6c56-5f05-57f8-9d6a-5c1efe3b5427
+		summarizeBy: none
+		sourceColumn: outlier_threshold
+
+	column peer_median_rate
+		dataType: double
+		isHidden
+		lineageTag: 86dbb3fb-6386-5a18-82a6-e357e8043ce6
+		summarizeBy: none
+		sourceColumn: peer_median_rate
+
+	measure Stores = COUNTROWS ( StoreKPI )
+		formatString: #,0
+		displayFolder: Stores
+		lineageTag: 5322f210-da4d-5e2e-aa23-428dbe16481d
+
+	measure 'Outlier stores' = COALESCE ( CALCULATE ( COUNTROWS ( StoreKPI ), StoreKPI[Store status] = "Outlier" ), 0 )
+		formatString: #,0
+		displayFolder: Stores
+		lineageTag: a9295918-8828-5f29-ae09-dfaa061cdba1
+
+	measure 'Median store discount rate' = MAX ( StoreKPI[peer_median_rate] )
+		formatString: 0.00%
+		displayFolder: Stores
+		lineageTag: a620c60a-30b6-55da-aaa3-c31cb5ba2116
+
+	measure 'Store outlier cutoff' = MAX ( StoreKPI[outlier_threshold] )
+		formatString: 0.00%
+		displayFolder: Stores
+		lineageTag: ea09f46c-f176-5737-9547-f0dc386b6caf
+
+	measure 'Store rate' = MAX ( StoreKPI[Store discount rate] )
+		formatString: 0.00%
+		displayFolder: Stores
+		lineageTag: 4337d993-2bf5-5890-823a-3115b4789f47
+
+	measure 'Store sales' = SUM ( StoreKPI[Store gross sales] )
+		formatString: \$#,0
+		displayFolder: Stores
+		lineageTag: c9fba6c0-5c5d-5992-b61b-f00fd22435f7
+
+	measure 'Store status colour' = IF ( SELECTEDVALUE ( StoreKPI[Store status] ) = "Outlier", "#B23A2E", "#B5AAA0" )
+		displayFolder: Formatting
+		lineageTag: b382c742-78d8-5c2f-b7cb-df675b28178d
+
+	measure 'Store discount status' = SELECTEDVALUE ( StoreKPI[Store status] )
+		displayFolder: Risk model
+		lineageTag: 4b1f0b27-cacb-501b-ad5e-20c94be13a48
+
+	partition StoreKPI = m
+		mode: import
+		source =
+				let
+				    // Risk ds_location_kpi (semantic.kpi_location)
+				    Sql = Text.Replace("SELECT location_id, location_name, CASE WHEN is_outlier THEN 'Outlier' ELSE 'Within range' END AS status, discount_rate,#(lf)  CAST(gross_sales AS DOUBLE) AS gross_sales, CAST(discount_amount AS DOUBLE) AS discount_amount, checks,#(lf)  discounted_check_frequency, CAST(average_positive_discount AS DOUBLE) AS average_positive_discount, approving_managers, discounting_employees,#(lf)  unspecified_manager_uses, self_approved_uses, voids, void_amount, card_tip_rate, outlier_threshold, peer_median_rate#(lf)FROM {cat}.semantic.kpi_location", "{cat}", Catalog),
+				    Source = if #"Data source" = "Databricks"
+				        then Databricks.Query(Host, #"HTTP path", [Catalog = Catalog, Database = null, EnableAutomaticProxyDiscovery = null])(Sql)
+				        else Parquet.Document(File.Contents(#"Local folder" & "\StoreKPI.parquet")),
+				    Selected = Table.SelectColumns(Source, {"location_id", "location_name", "status", "discount_rate", "gross_sales", "discount_amount", "checks", "discounted_check_frequency", "average_positive_discount", "approving_managers", "discounting_employees", "unspecified_manager_uses", "self_approved_uses", "voids", "void_amount", "card_tip_rate", "outlier_threshold", "peer_median_rate"}),
+				    Renamed = Table.RenameColumns(Selected, {{"location_name", "Store name"}, {"status", "Store status"}, {"discount_rate", "Store discount rate"}, {"gross_sales", "Store gross sales"}, {"discount_amount", "Store discount amount"}, {"checks", "Store checks"}, {"discounted_check_frequency", "Store checks with a discount"}, {"average_positive_discount", "Average discount"}, {"approving_managers", "Approving managers"}, {"discounting_employees", "Discounting employees"}, {"unspecified_manager_uses", "Store discounts without a manager"}, {"self_approved_uses", "Self-approved discounts"}, {"voids", "Store voids"}, {"void_amount", "Store void amount"}, {"card_tip_rate", "Store card tip rate"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"location_id", Int64.Type}, {"Store name", type text}, {"Store status", type text}, {"Store discount rate", type number}, {"Store gross sales", type number}, {"Store discount amount", type number}, {"Store checks", Int64.Type}, {"Store checks with a discount", type number}, {"Average discount", type number}, {"Approving managers", Int64.Type}, {"Discounting employees", Int64.Type}, {"Store discounts without a manager", Int64.Type}, {"Self-approved discounts", Int64.Type}, {"Store voids", Int64.Type}, {"Store void amount", type number}, {"Store card tip rate", type number}, {"outlier_threshold", type number}, {"peer_median_rate", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
