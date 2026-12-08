@@ -76,7 +76,7 @@ FROM r"""),
   'ds_emp': ('Employees per week with the weekly risk (employee_risk_week)', f"""WITH {STORES}, {EMPS}
 SELECT e.week_start, s.restaurant, m.employee, e.checks, CAST(e.sales AS DOUBLE) AS sales, CAST(e.discount_amount AS DOUBLE) AS discount_amount,
   e.discount_frequency AS discount_share, e.store_discount_share AS store_usual, e.cash_ratio, e.risk_percentile, e.risk_probability AS risk,
-  CASE e.priority WHEN 1 THEN 'P1 High' WHEN 2 THEN 'P2 Medium' WHEN 3 THEN 'P3 Low' END AS priority,
+  CASE e.priority WHEN 1 THEN 'P1 High' WHEN 2 THEN 'P2 Medium' WHEN 3 THEN 'P3 Low' ELSE 'Not listed' END AS priority,
   CASE e.trend_status WHEN 'rising' THEN 'Rising' WHEN 'spike' THEN 'Spike' WHEN 'falling' THEN 'Falling'
        WHEN 'stable' THEN 'Stable' WHEN 'insufficient_history' THEN 'New' ELSE 'n/a' END AS trend,
   e.reasons AS why, CAST(e.priority IN (1, 2) AS INT) AS flagged, CAST(e.priority = 1 AS INT) AS p1, CAST(e.priority = 2 AS INT) AS p2,
