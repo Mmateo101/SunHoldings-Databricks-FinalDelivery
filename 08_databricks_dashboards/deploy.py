@@ -2,10 +2,10 @@
 
 Usage:
   python deploy.py --warehouse <sql-warehouse-id> [--profile DEFAULT] [--catalog applebees_semantic] [--schema gold]
-                   [--folder "/Workspace/Users/<you>/Stack Overflow - final dashboards"]
+                   [--folder "/Workspace/Users/<you>/Stack Overflow - final dashboards"] [--logo logo.png]
 A dashboard with the same name already in the folder is updated in place (its link does not change).
 """
-import argparse, glob, json, os
+import argparse, base64, glob, json, mimetypes, os
 from databricks.sdk import WorkspaceClient
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -15,6 +15,7 @@ ap.add_argument('--profile', default='DEFAULT')
 ap.add_argument('--catalog', default='applebees_semantic')
 ap.add_argument('--schema', default='gold')
 ap.add_argument('--folder')
+ap.add_argument('--logo', help='image file (png/webp) shown top right of every page; not stored in the repo')
 a = ap.parse_args()
 
 w = WorkspaceClient(profile=a.profile)
@@ -25,7 +26,14 @@ existing = {o.path.rsplit('/', 1)[-1].removesuffix('.lvdash.json'): o.resource_i
 params = {'dataset_catalog': a.catalog, 'dataset_schema': a.schema}
 for f in sorted(glob.glob(os.path.join(AQUI, '*.lvdash.json'))):
     name = os.path.basename(f).removesuffix('.lvdash.json')
-    body = {'display_name': name, 'warehouse_id': a.warehouse, 'serialized_dashboard': open(f, encoding='utf-8').read()}
+    dash = json.load(open(f, encoding='utf-8'))
+    if a.logo:   # swap the text placeholders named "*-logo" for the image, embedded as a data URI
+        uri = f"data:{mimetypes.guess_type(a.logo)[0]};base64," + base64.b64encode(open(a.logo, 'rb').read()).decode()
+        for page in dash['pages']:
+            for item in page['layout']:
+                if item['widget']['name'].endswith('-logo'):
+                    item['widget'] = {'name': item['widget']['name'], 'imageSpec': {'image': {'source': {'url': uri}}, 'frame': {}, 'style': {}}}
+    body = {'display_name': name, 'warehouse_id': a.warehouse, 'serialized_dashboard': json.dumps(dash)}
     if name in existing:
         d = w.api_client.do('PATCH', f'/api/2.0/lakeview/dashboards/{existing[name]}', query=params, body=body)
     else:

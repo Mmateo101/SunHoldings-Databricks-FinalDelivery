@@ -81,17 +81,33 @@
       "layout": [
         {
           "widget": {
-            "name": "expedient-t0",
+            "name": "expedient-title",
             "multilineTextboxSpec": {
               "lines": [
-                "# Employee expedient\nOne employee: their risk over time, against their restaurant's usual, the managers who approved their discounts, what is unusual this week, and the AI summary. Pick the employee in Filters. **P1 · High** — review first: top 5 % of the week's risk ranking AND rising or spiking against their own history. **P2 · Medium** — review next: top 5 % but stable/falling, OR rising while outside the top 5 %. **P3 · Low** — watch: top 5–10 %, OR a one-week spike outside the top 5 %. **Risk** = P(fraud | data): it starts at 3 % for everyone before the week's data; it ranks who to review first, it is not proof."
+                "# <span style=\"color:#1F2F6B\">Employee expedient</span>\n\n<span style=\"color:#6B7689\">One employee over time: risk, discounts vs their restaurant, managers, AI summary. Search them in the filter panel.</span>"
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 12,
+            "width": 8,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "expedient-logo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<div style=\"text-align:right;padding-top:14px\"><span style=\"font-size:26px;letter-spacing:4px;color:#1F2F6B\"><b>SUN HOLDINGS</b></span><br/><span style=\"color:#6B7689\">Applebee’s · discount review</span></div>"
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
             "height": 2
           }
         },
@@ -139,7 +155,7 @@
             "x": 0,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -196,8 +212,8 @@
           "position": {
             "x": 3,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 5,
+            "height": 3
           }
         },
         {
@@ -242,10 +258,10 @@
             }
           },
           "position": {
-            "x": 6,
+            "x": 8,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 2,
+            "height": 3
           }
         },
         {
@@ -290,10 +306,26 @@
             }
           },
           "position": {
-            "x": 9,
+            "x": 10,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "expedient-t6",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Over time</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 1
           }
         },
         {
@@ -438,6 +470,22 @@
         },
         {
           "widget": {
+            "name": "expedient-t9",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">What is unusual, and who approved</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
             "name": "table-7",
             "queries": [
               {
@@ -518,7 +566,7 @@
           },
           "position": {
             "x": 0,
-            "y": 12,
+            "y": 13,
             "width": 6,
             "height": 6
           }
@@ -600,9 +648,25 @@
           },
           "position": {
             "x": 6,
-            "y": 12,
+            "y": 13,
             "width": 6,
             "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "expedient-t12",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Week by week</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 12,
+            "height": 1
           }
         },
         {
@@ -704,7 +768,7 @@
           },
           "position": {
             "x": 0,
-            "y": 18,
+            "y": 20,
             "width": 7,
             "height": 7
           }
@@ -754,9 +818,25 @@
           },
           "position": {
             "x": 7,
-            "y": 18,
+            "y": 20,
             "width": 5,
             "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "expedient-t15",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<span style=\"color:#6B7689\">**How to read the priorities.** **P1 · High**: review first; top 5 % of the week’s risk ranking AND rising or spiking against their own history. **P2 · Medium**: review next; top 5 % but stable or falling, OR rising while outside the top 5 %. **P3 · Low**: watch; top 5–10 %, OR a one-week spike outside the top 5 %. **Risk** = P(fraud | the week’s data). It starts at 3 % for everyone and ranks who to review first; it is not proof.</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 27,
+            "width": 12,
+            "height": 3
           }
         }
       ]
@@ -899,35 +979,36 @@
   "uiSettings": {
     "theme": {
       "canvasBackgroundColor": {
-        "light": "#F3EEE8",
-        "dark": "#1F1A17"
+        "light": "#EEF2F8",
+        "dark": "#121826"
       },
       "widgetBackgroundColor": {
         "light": "#FFFFFF",
-        "dark": "#2A2421"
+        "dark": "#1B2233"
       },
       "widgetBorderColor": {
         "light": "#FFFFFF",
-        "dark": "#2A2421"
+        "dark": "#1B2233"
       },
       "fontColor": {
-        "light": "#2E2724",
-        "dark": "#EFE8E1"
+        "light": "#1C2440",
+        "dark": "#E6EBF5"
       },
       "selectionColor": {
-        "light": "#B23A2E",
-        "dark": "#E8715F"
+        "light": "#3B4FA0",
+        "dark": "#7CD3E4"
       },
       "visualizationColors": [
-        "#4F5B66",
-        "#B23A2E",
-        "#C2873B",
-        "#8C9A7E",
-        "#9C6B4E",
-        "#6E7F8D",
-        "#B5AAA0"
+        "#3B4FA0",
+        "#27B0C8",
+        "#7B6FC0",
+        "#1F6F8B",
+        "#8DD3E0",
+        "#5C6B7A",
+        "#B9C3CF"
       ],
-      "widgetHeaderAlignment": "LEFT"
+      "widgetHeaderAlignment": "LEFT",
+      "widgetCornerRadius": 10
     }
   }
 }

@@ -152,17 +152,33 @@
       "layout": [
         {
           "widget": {
-            "name": "this-week-t0",
+            "name": "this-week-title",
             "multilineTextboxSpec": {
               "lines": [
-                "# This week\nWho to review first this week and why. **P1 · High** — review first: top 5 % of the week's risk ranking AND rising or spiking against their own history. **P2 · Medium** — review next: top 5 % but stable/falling, OR rising while outside the top 5 %. **P3 · Low** — watch: top 5–10 %, OR a one-week spike outside the top 5 %. **Risk** = P(fraud | data): it starts at 3 % for everyone before the week's data; it ranks who to review first, it is not proof."
+                "# <span style=\"color:#1F2F6B\">This week</span>\n\n<span style=\"color:#6B7689\">Who to review first, and why. Week in the filter panel (default Aug 13–19).</span>"
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 12,
+            "width": 8,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "this-week-logo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<div style=\"text-align:right;padding-top:14px\"><span style=\"font-size:26px;letter-spacing:4px;color:#1F2F6B\"><b>SUN HOLDINGS</b></span><br/><span style=\"color:#6B7689\">Applebee’s · discount review</span></div>"
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
             "height": 2
           }
         },
@@ -211,7 +227,7 @@
             "x": 0,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -259,7 +275,7 @@
             "x": 3,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -307,7 +323,7 @@
             "x": 6,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -334,7 +350,7 @@
               "encodings": {
                 "value": {
                   "fieldName": "value",
-                  "displayName": "Managers approving unusually (3+ of 4 signals high)",
+                  "displayName": "Unusual managers",
                   "format": {
                     "type": "number-plain",
                     "abbreviation": "compact",
@@ -346,7 +362,7 @@
                 }
               },
               "frame": {
-                "title": "Managers approving unusually (3+ of 4 signals high)",
+                "title": "Unusual managers",
                 "showTitle": true
               }
             }
@@ -355,7 +371,23 @@
             "x": 9,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "this-week-t6",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Review list</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 1
           }
         },
         {
@@ -443,7 +475,7 @@
           "position": {
             "x": 0,
             "y": 6,
-            "width": 8,
+            "width": 7,
             "height": 8
           }
         },
@@ -506,10 +538,26 @@
             }
           },
           "position": {
-            "x": 8,
+            "x": 7,
             "y": 6,
-            "width": 4,
+            "width": 5,
             "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "this-week-t9",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<span style=\"color:#6B7689\">**How to read the priorities.** **P1 · High**: review first; top 5 % of the week’s risk ranking AND rising or spiking against their own history. **P2 · Medium**: review next; top 5 % but stable or falling, OR rising while outside the top 5 %. **P3 · Low**: watch; top 5–10 %, OR a one-week spike outside the top 5 %. **Risk** = P(fraud | the week’s data). It starts at 3 % for everyone and ranks who to review first; it is not proof.</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 12,
+            "height": 3
           }
         }
       ]
@@ -522,17 +570,33 @@
       "layout": [
         {
           "widget": {
-            "name": "employees-t0",
+            "name": "employees-title",
             "multilineTextboxSpec": {
               "lines": [
-                "# Employees\nEveryone on this week's list (P1, P2, P3) and the signals that put them there."
+                "# <span style=\"color:#1F2F6B\">Employees</span>\n\n<span style=\"color:#6B7689\">Everyone on this week's list (P1, P2, P3) and the signals that put them there.</span>"
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 12,
+            "width": 8,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "employees-logo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<div style=\"text-align:right;padding-top:14px\"><span style=\"font-size:26px;letter-spacing:4px;color:#1F2F6B\"><b>SUN HOLDINGS</b></span><br/><span style=\"color:#6B7689\">Applebee’s · discount review</span></div>"
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
             "height": 2
           }
         },
@@ -581,7 +645,7 @@
             "x": 0,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -628,7 +692,7 @@
             "x": 3,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -675,7 +739,7 @@
             "x": 6,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -740,7 +804,23 @@
             "x": 9,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "employees-t6",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Why they are on the list</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 1
           }
         },
         {
@@ -936,6 +1016,22 @@
             "width": 7,
             "height": 8
           }
+        },
+        {
+          "widget": {
+            "name": "employees-t9",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<span style=\"color:#6B7689\">**How to read the priorities.** **P1 · High**: review first; top 5 % of the week’s risk ranking AND rising or spiking against their own history. **P2 · Medium**: review next; top 5 % but stable or falling, OR rising while outside the top 5 %. **P3 · Low**: watch; top 5–10 %, OR a one-week spike outside the top 5 %. **Risk** = P(fraud | the week’s data). It starts at 3 % for everyone and ranks who to review first; it is not proof.</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 12,
+            "height": 3
+          }
         }
       ]
     },
@@ -947,17 +1043,33 @@
       "layout": [
         {
           "widget": {
-            "name": "managers-t0",
+            "name": "managers-title",
             "multilineTextboxSpec": {
               "lines": [
-                "# Managers\nManagers whose approvals look unusual. Same network as employees, 4 signals: approvals per check, approving their own discounts, approvals concentrated on one employee, approved voids. Unusual = 3 or more of the 4 signals high."
+                "# <span style=\"color:#1F2F6B\">Managers</span>\n\n<span style=\"color:#6B7689\">Unusual = 3+ of 4 approval signals high (per check, own discounts, one employee, voids).</span>"
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 12,
+            "width": 8,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "managers-logo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<div style=\"text-align:right;padding-top:14px\"><span style=\"font-size:26px;letter-spacing:4px;color:#1F2F6B\"><b>SUN HOLDINGS</b></span><br/><span style=\"color:#6B7689\">Applebee’s · discount review</span></div>"
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
             "height": 2
           }
         },
@@ -1006,7 +1118,7 @@
             "x": 0,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -1054,7 +1166,7 @@
             "x": 3,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -1088,7 +1200,7 @@
                     "abbreviation": "compact",
                     "decimalPlaces": {
                       "type": "max",
-                      "places": 1
+                      "places": 0
                     }
                   }
                 }
@@ -1103,7 +1215,7 @@
             "x": 6,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -1151,7 +1263,23 @@
             "x": 9,
             "y": 2,
             "width": 3,
-            "height": 4
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "managers-t6",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Manager ranking</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 1
           }
         },
         {
@@ -1358,17 +1486,33 @@
       "layout": [
         {
           "widget": {
-            "name": "restaurants-t0",
+            "name": "restaurants-title",
             "multilineTextboxSpec": {
               "lines": [
-                "# Restaurants\nWhere the flagged employees work."
+                "# <span style=\"color:#1F2F6B\">Restaurants</span>\n\n<span style=\"color:#6B7689\">Where the flagged employees work. Week in the filter panel (default Aug 13–19).</span>"
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 12,
+            "width": 8,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "restaurants-logo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<div style=\"text-align:right;padding-top:14px\"><span style=\"font-size:26px;letter-spacing:4px;color:#1F2F6B\"><b>SUN HOLDINGS</b></span><br/><span style=\"color:#6B7689\">Applebee’s · discount review</span></div>"
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
             "height": 2
           }
         },
@@ -1417,7 +1561,7 @@
             "x": 0,
             "y": 2,
             "width": 4,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -1465,7 +1609,7 @@
             "x": 4,
             "y": 2,
             "width": 4,
-            "height": 4
+            "height": 3
           }
         },
         {
@@ -1513,7 +1657,23 @@
             "x": 8,
             "y": 2,
             "width": 4,
-            "height": 4
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "restaurants-t5",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Where to look</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 1
           }
         },
         {
@@ -1990,35 +2150,36 @@
   "uiSettings": {
     "theme": {
       "canvasBackgroundColor": {
-        "light": "#F3EEE8",
-        "dark": "#1F1A17"
+        "light": "#EEF2F8",
+        "dark": "#121826"
       },
       "widgetBackgroundColor": {
         "light": "#FFFFFF",
-        "dark": "#2A2421"
+        "dark": "#1B2233"
       },
       "widgetBorderColor": {
         "light": "#FFFFFF",
-        "dark": "#2A2421"
+        "dark": "#1B2233"
       },
       "fontColor": {
-        "light": "#2E2724",
-        "dark": "#EFE8E1"
+        "light": "#1C2440",
+        "dark": "#E6EBF5"
       },
       "selectionColor": {
-        "light": "#B23A2E",
-        "dark": "#E8715F"
+        "light": "#3B4FA0",
+        "dark": "#7CD3E4"
       },
       "visualizationColors": [
-        "#4F5B66",
-        "#B23A2E",
-        "#C2873B",
-        "#8C9A7E",
-        "#9C6B4E",
-        "#6E7F8D",
-        "#B5AAA0"
+        "#3B4FA0",
+        "#27B0C8",
+        "#7B6FC0",
+        "#1F6F8B",
+        "#8DD3E0",
+        "#5C6B7A",
+        "#B9C3CF"
       ],
-      "widgetHeaderAlignment": "LEFT"
+      "widgetHeaderAlignment": "LEFT",
+      "widgetCornerRadius": 10
     }
   }
 }

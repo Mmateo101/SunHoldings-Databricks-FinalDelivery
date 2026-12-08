@@ -4,7 +4,7 @@
       "name": "ds_sales",
       "displayName": "Sales per week, restaurant and door",
       "queryLines": [
-        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date)\n",
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date WHERE fraud_week_start IN (SELECT d.fraud_week_start FROM semantic.fct_check f JOIN semantic.dim_date d USING (business_date) GROUP BY 1 HAVING count(DISTINCT f.business_date) = 7))\n",
         "SELECT w.week_start, s.restaurant, CASE WHEN r.revenue_center_name = 'In-Store' THEN 'In-store' WHEN r.revenue_center_name = 'To Go' THEN 'To go' ELSE 'Delivery & online' END AS door,\n",
         "  count(*) AS checks, CAST(sum(c.gross_sales) AS DOUBLE) AS gross_sales,\n",
         "  CAST(sum(c.recorded_discount_amount) AS DOUBLE) AS discount_amount,\n",
@@ -18,7 +18,7 @@
       "name": "ds_sales_trend",
       "displayName": "Sales per week, restaurant and door",
       "queryLines": [
-        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date)\n",
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date WHERE fraud_week_start IN (SELECT d.fraud_week_start FROM semantic.fct_check f JOIN semantic.dim_date d USING (business_date) GROUP BY 1 HAVING count(DISTINCT f.business_date) = 7))\n",
         "SELECT w.week_start, s.restaurant, CASE WHEN r.revenue_center_name = 'In-Store' THEN 'In-store' WHEN r.revenue_center_name = 'To Go' THEN 'To go' ELSE 'Delivery & online' END AS door,\n",
         "  count(*) AS checks, CAST(sum(c.gross_sales) AS DOUBLE) AS gross_sales,\n",
         "  CAST(sum(c.recorded_discount_amount) AS DOUBLE) AS discount_amount,\n",
@@ -32,7 +32,7 @@
       "name": "ds_hours",
       "displayName": "Sales per weekday and hour",
       "queryLines": [
-        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date)\n",
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date WHERE fraud_week_start IN (SELECT d.fraud_week_start FROM semantic.fct_check f JOIN semantic.dim_date d USING (business_date) GROUP BY 1 HAVING count(DISTINCT f.business_date) = 7))\n",
         "SELECT w.week_start, s.restaurant, ((dayofweek(c.business_date) + 2) % 7) + 1 AS weekday_number,\n",
         "  concat(CAST(((dayofweek(c.business_date) + 2) % 7) + 1 AS STRING), ' ', date_format(c.business_date, 'E')) AS weekday,\n",
         "  c.open_hour AS hour, CAST(sum(c.gross_sales) AS DOUBLE) AS gross_sales\n",
@@ -44,7 +44,7 @@
       "name": "ds_codes",
       "displayName": "Discount codes per week and restaurant",
       "queryLines": [
-        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date)\n",
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date WHERE fraud_week_start IN (SELECT d.fraud_week_start FROM semantic.fct_check f JOIN semantic.dim_date d USING (business_date) GROUP BY 1 HAVING count(DISTINCT f.business_date) = 7))\n",
         "SELECT w.week_start, s.restaurant, d.discount_name AS code,\n",
         "  CASE WHEN lower(d.discount_level) = 'check' THEN 'Whole check' ELSE 'One item' END AS level,\n",
         "  count(*) AS uses, CAST(sum(CASE WHEN e.amount > 0 THEN e.amount ELSE 0 END) AS DOUBLE) AS amount\n",
@@ -57,7 +57,7 @@
       "name": "ds_tips",
       "displayName": "How checks were paid and tipped",
       "queryLines": [
-        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date), base AS (\n",
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date WHERE fraud_week_start IN (SELECT d.fraud_week_start FROM semantic.fct_check f JOIN semantic.dim_date d USING (business_date) GROUP BY 1 HAVING count(DISTINCT f.business_date) = 7)), base AS (\n",
         "  SELECT p.location_id, p.business_date, p.tip, p.amount,\n",
         "    (p.is_credit_card OR upper(p.payment_type) LIKE 'OLO%' OR p.payment_type = 'GIFT CARD') AS tip_tender,\n",
         "    max(CASE WHEN p.payment_type = 'CASH' THEN 1 ELSE 0 END) OVER (PARTITION BY p.location_id, p.business_date, p.check_id) = 1 AS check_has_cash,\n",
@@ -80,7 +80,7 @@
       "name": "ds_tips_trend",
       "displayName": "How checks were paid and tipped",
       "queryLines": [
-        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date), base AS (\n",
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date WHERE fraud_week_start IN (SELECT d.fraud_week_start FROM semantic.fct_check f JOIN semantic.dim_date d USING (business_date) GROUP BY 1 HAVING count(DISTINCT f.business_date) = 7)), base AS (\n",
         "  SELECT p.location_id, p.business_date, p.tip, p.amount,\n",
         "    (p.is_credit_card OR upper(p.payment_type) LIKE 'OLO%' OR p.payment_type = 'GIFT CARD') AS tip_tender,\n",
         "    max(CASE WHEN p.payment_type = 'CASH' THEN 1 ELSE 0 END) OVER (PARTITION BY p.location_id, p.business_date, p.check_id) = 1 AS check_has_cash,\n",
@@ -103,7 +103,7 @@
       "name": "ds_voids",
       "displayName": "Voids per week, restaurant and reason",
       "queryLines": [
-        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date)\n",
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date WHERE fraud_week_start IN (SELECT d.fraud_week_start FROM semantic.fct_check f JOIN semantic.dim_date d USING (business_date) GROUP BY 1 HAVING count(DISTINCT f.business_date) = 7))\n",
         "SELECT w.week_start, s.restaurant, v.void_category AS reason,\n",
         "  CASE WHEN v.manager_id = v.employee_id THEN 'Same person' ELSE 'Other' END AS approval,\n",
         "  count(*) AS voids, CAST(sum(v.amount) AS DOUBLE) AS void_amount\n",
@@ -115,7 +115,7 @@
       "name": "ds_rest",
       "displayName": "Discount share per restaurant and week, against the chain",
       "queryLines": [
-        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date),\n",
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date WHERE fraud_week_start IN (SELECT d.fraud_week_start FROM semantic.fct_check f JOIN semantic.dim_date d USING (business_date) GROUP BY 1 HAVING count(DISTINCT f.business_date) = 7)),\n",
         "r AS (SELECT w.week_start, s.restaurant, CAST(sum(c.recorded_discount_amount) AS DOUBLE) AS discount_amount, CAST(sum(c.gross_sales) AS DOUBLE) AS gross_sales\n",
         "      FROM semantic.fct_check c JOIN weeks w USING (business_date) JOIN stores s USING (location_id) GROUP BY ALL)\n",
         "SELECT week_start, restaurant, discount_amount, gross_sales, discount_amount / nullif(gross_sales, 0) AS discount_share,\n",
@@ -129,7 +129,7 @@
       "name": "ds_rest_trend",
       "displayName": "Discount share per restaurant and week, against the chain",
       "queryLines": [
-        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date),\n",
+        "WITH stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant FROM semantic.dim_location WHERE has_activity), weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date WHERE fraud_week_start IN (SELECT d.fraud_week_start FROM semantic.fct_check f JOIN semantic.dim_date d USING (business_date) GROUP BY 1 HAVING count(DISTINCT f.business_date) = 7)),\n",
         "r AS (SELECT w.week_start, s.restaurant, CAST(sum(c.recorded_discount_amount) AS DOUBLE) AS discount_amount, CAST(sum(c.gross_sales) AS DOUBLE) AS gross_sales\n",
         "      FROM semantic.fct_check c JOIN weeks w USING (business_date) JOIN stores s USING (location_id) GROUP BY ALL)\n",
         "SELECT week_start, restaurant, discount_amount, gross_sales, discount_amount / nullif(gross_sales, 0) AS discount_share,\n",
@@ -148,17 +148,33 @@
       "layout": [
         {
           "widget": {
-            "name": "sales-t0",
+            "name": "sales-title",
             "multilineTextboxSpec": {
               "lines": [
-                "# Sales\nHow much we sell, through which door and when. KPIs = the picked week (Thu–Wed); trends = every week."
+                "# <span style=\"color:#1F2F6B\">Sales</span>\n\n<span style=\"color:#6B7689\">How much we sell, through which door, and when. Numbers = the week in the filter panel (default Aug 13–19); trends = every complete week.</span>"
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 12,
+            "width": 8,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "sales-logo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<div style=\"text-align:right;padding-top:14px\"><span style=\"font-size:26px;letter-spacing:4px;color:#1F2F6B\"><b>SUN HOLDINGS</b></span><br/><span style=\"color:#6B7689\">Applebee’s · discount review</span></div>"
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
             "height": 2
           }
         },
@@ -207,8 +223,8 @@
           "position": {
             "x": 0,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 4,
+            "height": 3
           }
         },
         {
@@ -253,10 +269,10 @@
             }
           },
           "position": {
-            "x": 3,
+            "x": 4,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 4,
+            "height": 3
           }
         },
         {
@@ -302,95 +318,31 @@
             }
           },
           "position": {
-            "x": 6,
+            "x": 8,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 4,
+            "height": 3
           }
         },
         {
           "widget": {
-            "name": "pie-4",
-            "queries": [
-              {
-                "name": "main_query",
-                "query": {
-                  "datasetName": "ds_sales",
-                  "fields": [
-                    {
-                      "name": "cat",
-                      "expression": "`door`"
-                    },
-                    {
-                      "name": "v",
-                      "expression": "SUM(`gross_sales`)"
-                    }
-                  ],
-                  "disaggregated": false
-                }
-              }
-            ],
-            "spec": {
-              "version": 3,
-              "widgetType": "pie",
-              "encodings": {
-                "angle": {
-                  "fieldName": "v",
-                  "scale": {
-                    "type": "quantitative"
-                  },
-                  "format": {
-                    "type": "number-currency",
-                    "currencyCode": "USD",
-                    "abbreviation": "compact",
-                    "decimalPlaces": {
-                      "type": "max",
-                      "places": 1
-                    }
-                  },
-                  "displayName": "value"
-                },
-                "color": {
-                  "fieldName": "cat",
-                  "scale": {
-                    "type": "categorical",
-                    "mappings": [
-                      {
-                        "value": "In-store",
-                        "color": "#4F5B66"
-                      },
-                      {
-                        "value": "To go",
-                        "color": "#C2873B"
-                      },
-                      {
-                        "value": "Delivery & online",
-                        "color": "#B5AAA0"
-                      }
-                    ]
-                  },
-                  "displayName": "door"
-                },
-                "label": {
-                  "show": true
-                }
-              },
-              "frame": {
-                "title": "Where the sales come from",
-                "showTitle": true
-              }
+            "name": "sales-t5",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Over time and by door</span>"
+              ]
             }
           },
           "position": {
-            "x": 9,
-            "y": 2,
-            "width": 3,
-            "height": 4
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 1
           }
         },
         {
           "widget": {
-            "name": "line-5",
+            "name": "line-4",
             "queries": [
               {
                 "name": "main_query",
@@ -442,7 +394,7 @@
                 }
               },
               "frame": {
-                "title": "Sales per week",
+                "title": "Gross sales per week",
                 "showTitle": true
               }
             }
@@ -450,8 +402,104 @@
           "position": {
             "x": 0,
             "y": 6,
-            "width": 6,
-            "height": 7
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "pie-5",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_sales",
+                  "fields": [
+                    {
+                      "name": "cat",
+                      "expression": "`door`"
+                    },
+                    {
+                      "name": "v",
+                      "expression": "SUM(`gross_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "v",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "displayName": "value"
+                },
+                "color": {
+                  "fieldName": "cat",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "In-store",
+                        "color": "#3B4FA0"
+                      },
+                      {
+                        "value": "To go",
+                        "color": "#27B0C8"
+                      },
+                      {
+                        "value": "Delivery & online",
+                        "color": "#B9C3CF"
+                      }
+                    ]
+                  },
+                  "displayName": "door"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "title": "Where the sales come from",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 6,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "sales-t8",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">When we sell</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 1
           }
         },
         {
@@ -520,23 +568,23 @@
                     "type": "quantitative",
                     "colorRamp": {
                       "mode": "custom-sequential",
-                      "start": "#F3EEE8",
-                      "end": "#B23A2E"
+                      "start": "#EAF4FB",
+                      "end": "#3B4FA0"
                     }
                   }
                 }
               },
               "frame": {
-                "title": "When do we sell (weekday × hour)",
+                "title": "Sales by weekday and hour (darker = more)",
                 "showTitle": true
               }
             }
           },
           "position": {
-            "x": 6,
-            "y": 6,
-            "width": 6,
-            "height": 7
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 6
           }
         }
       ]
@@ -549,17 +597,33 @@
       "layout": [
         {
           "widget": {
-            "name": "discounts-t0",
+            "name": "discounts-title",
             "multilineTextboxSpec": {
               "lines": [
-                "# Discounts\nHow much we give away in discounts, on which codes, and whether it is moving."
+                "# <span style=\"color:#1F2F6B\">Discounts</span>\n\n<span style=\"color:#6B7689\">How much we give away, on which codes, and whether it is moving. Numbers = the week in the filter panel (default Aug 13–19); trends = every complete week.</span>"
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 12,
+            "width": 8,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "discounts-logo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<div style=\"text-align:right;padding-top:14px\"><span style=\"font-size:26px;letter-spacing:4px;color:#1F2F6B\"><b>SUN HOLDINGS</b></span><br/><span style=\"color:#6B7689\">Applebee’s · discount review</span></div>"
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
             "height": 2
           }
         },
@@ -608,8 +672,8 @@
           "position": {
             "x": 0,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 4,
+            "height": 3
           }
         },
         {
@@ -636,7 +700,7 @@
               "encodings": {
                 "value": {
                   "fieldName": "value",
-                  "displayName": "Share of sales",
+                  "displayName": "Discount share of sales",
                   "format": {
                     "type": "number-percent",
                     "decimalPlaces": {
@@ -647,16 +711,16 @@
                 }
               },
               "frame": {
-                "title": "Share of sales",
+                "title": "Discount share of sales",
                 "showTitle": true
               }
             }
           },
           "position": {
-            "x": 3,
+            "x": 4,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 4,
+            "height": 3
           }
         },
         {
@@ -700,81 +764,31 @@
             }
           },
           "position": {
-            "x": 6,
+            "x": 8,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 4,
+            "height": 3
           }
         },
         {
           "widget": {
-            "name": "pie-10",
-            "queries": [
-              {
-                "name": "main_query",
-                "query": {
-                  "datasetName": "ds_codes",
-                  "fields": [
-                    {
-                      "name": "cat",
-                      "expression": "`level`"
-                    },
-                    {
-                      "name": "v",
-                      "expression": "SUM(`amount`)"
-                    }
-                  ],
-                  "disaggregated": false
-                }
-              }
-            ],
-            "spec": {
-              "version": 3,
-              "widgetType": "pie",
-              "encodings": {
-                "angle": {
-                  "fieldName": "v",
-                  "scale": {
-                    "type": "quantitative"
-                  },
-                  "format": {
-                    "type": "number-currency",
-                    "currencyCode": "USD",
-                    "abbreviation": "compact",
-                    "decimalPlaces": {
-                      "type": "max",
-                      "places": 1
-                    }
-                  },
-                  "displayName": "value"
-                },
-                "color": {
-                  "fieldName": "cat",
-                  "scale": {
-                    "type": "categorical"
-                  },
-                  "displayName": "level"
-                },
-                "label": {
-                  "show": true
-                }
-              },
-              "frame": {
-                "title": "Whole check vs one item",
-                "showTitle": true
-              }
+            "name": "discounts-t5",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Is it moving?</span>"
+              ]
             }
           },
           "position": {
-            "x": 9,
-            "y": 2,
-            "width": 3,
-            "height": 4
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 1
           }
         },
         {
           "widget": {
-            "name": "line-11",
+            "name": "line-10",
             "queries": [
               {
                 "name": "main_query",
@@ -824,7 +838,7 @@
                 }
               },
               "frame": {
-                "title": "Discount share week by week",
+                "title": "Discount share of sales per week",
                 "showTitle": true
               }
             }
@@ -832,8 +846,100 @@
           "position": {
             "x": 0,
             "y": 6,
-            "width": 6,
-            "height": 7
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "pie-11",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_codes",
+                  "fields": [
+                    {
+                      "name": "cat",
+                      "expression": "`level`"
+                    },
+                    {
+                      "name": "v",
+                      "expression": "SUM(`amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "v",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "displayName": "value"
+                },
+                "color": {
+                  "fieldName": "cat",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Whole check",
+                        "color": "#3B4FA0"
+                      },
+                      {
+                        "value": "One item",
+                        "color": "#27B0C8"
+                      }
+                    ]
+                  },
+                  "displayName": "level"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "title": "Whole check vs one item",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 6,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "discounts-t8",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Which codes</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 1
           }
         },
         {
@@ -893,15 +999,15 @@
                 }
               },
               "frame": {
-                "title": "Codes that cost the most",
+                "title": "Discount codes that cost the most",
                 "showTitle": true
               }
             }
           },
           "position": {
-            "x": 6,
-            "y": 6,
-            "width": 6,
+            "x": 0,
+            "y": 13,
+            "width": 12,
             "height": 7
           }
         }
@@ -915,17 +1021,33 @@
       "layout": [
         {
           "widget": {
-            "name": "tips-t0",
+            "name": "tips-title",
             "multilineTextboxSpec": {
               "lines": [
-                "# Tips & voids\nDo guests who pay by card leave a tip, and why are items voided."
+                "# <span style=\"color:#1F2F6B\">Tips & voids</span>\n\n<span style=\"color:#6B7689\">Do guests who pay by card leave a tip, and why are items voided. Numbers = the week in the filter panel (default Aug 13–19); trends = every complete week.</span>"
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 12,
+            "width": 8,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "tips-logo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<div style=\"text-align:right;padding-top:14px\"><span style=\"font-size:26px;letter-spacing:4px;color:#1F2F6B\"><b>SUN HOLDINGS</b></span><br/><span style=\"color:#6B7689\">Applebee’s · discount review</span></div>"
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
             "height": 2
           }
         },
@@ -972,78 +1094,13 @@
           "position": {
             "x": 0,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 4,
+            "height": 3
           }
         },
         {
           "widget": {
-            "name": "bar-14",
-            "queries": [
-              {
-                "name": "main_query",
-                "query": {
-                  "datasetName": "ds_tips",
-                  "fields": [
-                    {
-                      "name": "cat",
-                      "expression": "`paid`"
-                    },
-                    {
-                      "name": "v",
-                      "expression": "SUM(`payments`)"
-                    }
-                  ],
-                  "disaggregated": false
-                }
-              }
-            ],
-            "spec": {
-              "version": 3,
-              "widgetType": "bar",
-              "encodings": {
-                "x": {
-                  "fieldName": "v",
-                  "scale": {
-                    "type": "quantitative"
-                  },
-                  "displayName": "Payments",
-                  "format": {
-                    "type": "number-plain",
-                    "abbreviation": "compact",
-                    "decimalPlaces": {
-                      "type": "max",
-                      "places": 1
-                    }
-                  }
-                },
-                "y": {
-                  "fieldName": "cat",
-                  "scale": {
-                    "type": "categorical"
-                  },
-                  "axis": {
-                    "hideTitle": true
-                  },
-                  "displayName": "paid"
-                }
-              },
-              "frame": {
-                "title": "How guests paid and tipped",
-                "showTitle": true
-              }
-            }
-          },
-          "position": {
-            "x": 3,
-            "y": 2,
-            "width": 3,
-            "height": 4
-          }
-        },
-        {
-          "widget": {
-            "name": "kpi-15",
+            "name": "kpi-14",
             "queries": [
               {
                 "name": "main_query",
@@ -1083,15 +1140,15 @@
             }
           },
           "position": {
-            "x": 6,
+            "x": 4,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 4,
+            "height": 3
           }
         },
         {
           "widget": {
-            "name": "pie-16",
+            "name": "kpi-15",
             "queries": [
               {
                 "name": "main_query",
@@ -1099,12 +1156,8 @@
                   "datasetName": "ds_voids",
                   "fields": [
                     {
-                      "name": "cat",
-                      "expression": "`approval`"
-                    },
-                    {
-                      "name": "v",
-                      "expression": "SUM(`voids`)"
+                      "name": "value",
+                      "expression": "SUM(CASE WHEN `approval` = 'Same person' THEN `voids` ELSE 0 END) / SUM(`voids`)"
                     }
                   ],
                   "disaggregated": false
@@ -1112,43 +1165,19 @@
               }
             ],
             "spec": {
-              "version": 3,
-              "widgetType": "pie",
+              "version": 2,
+              "widgetType": "counter",
               "encodings": {
-                "angle": {
-                  "fieldName": "v",
-                  "scale": {
-                    "type": "quantitative"
-                  },
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Voids approved by the same person",
                   "format": {
-                    "type": "number-plain",
-                    "abbreviation": "compact",
+                    "type": "number-percent",
                     "decimalPlaces": {
                       "type": "max",
                       "places": 1
                     }
-                  },
-                  "displayName": "value"
-                },
-                "color": {
-                  "fieldName": "cat",
-                  "scale": {
-                    "type": "categorical",
-                    "mappings": [
-                      {
-                        "value": "Same person",
-                        "color": "#B23A2E"
-                      },
-                      {
-                        "value": "Other",
-                        "color": "#B5AAA0"
-                      }
-                    ]
-                  },
-                  "displayName": "approval"
-                },
-                "label": {
-                  "show": true
+                  }
                 }
               },
               "frame": {
@@ -1158,15 +1187,31 @@
             }
           },
           "position": {
-            "x": 9,
+            "x": 8,
             "y": 2,
-            "width": 3,
-            "height": 4
+            "width": 4,
+            "height": 3
           }
         },
         {
           "widget": {
-            "name": "line-17",
+            "name": "tips-t5",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Tips</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "line-16",
             "queries": [
               {
                 "name": "main_query",
@@ -1224,8 +1269,118 @@
           "position": {
             "x": 0,
             "y": 6,
-            "width": 6,
-            "height": 7
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar-17",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_tips",
+                  "fields": [
+                    {
+                      "name": "cat",
+                      "expression": "`paid`"
+                    },
+                    {
+                      "name": "v",
+                      "expression": "SUM(`payments`)"
+                    },
+                    {
+                      "name": "c",
+                      "expression": "`paid`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "v",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Payments",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "cat",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "paid"
+                },
+                "color": {
+                  "fieldName": "c",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "1 Card, tip left",
+                        "color": "#3B4FA0"
+                      },
+                      {
+                        "value": "2 Card, no tip",
+                        "color": "#C8414B"
+                      },
+                      {
+                        "value": "3 Cash",
+                        "color": "#27B0C8"
+                      },
+                      {
+                        "value": "4 Delivery / other",
+                        "color": "#B9C3CF"
+                      }
+                    ]
+                  },
+                  "displayName": "paid"
+                }
+              },
+              "frame": {
+                "title": "How guests paid and tipped",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 6,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "tips-t8",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Voids</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 1
           }
         },
         {
@@ -1290,10 +1445,85 @@
             }
           },
           "position": {
-            "x": 6,
-            "y": 6,
-            "width": 6,
-            "height": 7
+            "x": 0,
+            "y": 13,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "pie-19",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_voids",
+                  "fields": [
+                    {
+                      "name": "cat",
+                      "expression": "`approval`"
+                    },
+                    {
+                      "name": "v",
+                      "expression": "SUM(`voids`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "v",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "displayName": "value"
+                },
+                "color": {
+                  "fieldName": "cat",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Same person",
+                        "color": "#C8414B"
+                      },
+                      {
+                        "value": "Other",
+                        "color": "#B9C3CF"
+                      }
+                    ]
+                  },
+                  "displayName": "approval"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "title": "Who approved the void",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 13,
+            "width": 4,
+            "height": 6
           }
         }
       ]
@@ -1306,23 +1536,39 @@
       "layout": [
         {
           "widget": {
-            "name": "restaurants-t0",
+            "name": "restaurants-title",
             "multilineTextboxSpec": {
               "lines": [
-                "# Restaurants\nWhich restaurants discount more than the chain. Out of line = discount share above 1.5 × the chain in that week."
+                "# <span style=\"color:#1F2F6B\">Restaurants</span>\n\n<span style=\"color:#6B7689\">Out of line = discount share above 1.5 × the chain that week. Numbers = the week in the filter panel (default Aug 13–19); trends = every complete week.</span>"
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 12,
+            "width": 8,
             "height": 2
           }
         },
         {
           "widget": {
-            "name": "kpi-19",
+            "name": "restaurants-logo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<div style=\"text-align:right;padding-top:14px\"><span style=\"font-size:26px;letter-spacing:4px;color:#1F2F6B\"><b>SUN HOLDINGS</b></span><br/><span style=\"color:#6B7689\">Applebee’s · discount review</span></div>"
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-20",
             "queries": [
               {
                 "name": "main_query",
@@ -1365,12 +1611,12 @@
             "x": 0,
             "y": 2,
             "width": 4,
-            "height": 4
+            "height": 3
           }
         },
         {
           "widget": {
-            "name": "kpi-20",
+            "name": "kpi-21",
             "queries": [
               {
                 "name": "main_query",
@@ -1412,12 +1658,12 @@
             "x": 4,
             "y": 2,
             "width": 4,
-            "height": 4
+            "height": 3
           }
         },
         {
           "widget": {
-            "name": "kpi-21",
+            "name": "kpi-22",
             "queries": [
               {
                 "name": "main_query",
@@ -1460,12 +1706,28 @@
             "x": 8,
             "y": 2,
             "width": 4,
-            "height": 4
+            "height": 3
           }
         },
         {
           "widget": {
-            "name": "table-22",
+            "name": "restaurants-t5",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"color:#3B4FA0\">Who discounts the most</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "table-23",
             "queries": [
               {
                 "name": "main_query",
@@ -1565,7 +1827,7 @@
                 ]
               },
               "frame": {
-                "title": "Restaurants that discount the most (sorted by discount share)",
+                "title": "Restaurants by discount share (highest first)",
                 "showTitle": true
               }
             }
@@ -1573,13 +1835,13 @@
           "position": {
             "x": 0,
             "y": 6,
-            "width": 6,
+            "width": 7,
             "height": 8
           }
         },
         {
           "widget": {
-            "name": "line-23",
+            "name": "line-24",
             "queries": [
               {
                 "name": "main_query",
@@ -1641,15 +1903,15 @@
                 }
               },
               "frame": {
-                "title": "Is the restaurant out of line every week? (pick a restaurant in Filters)",
+                "title": "Restaurant vs chain, every week (pick a restaurant in the filter panel)",
                 "showTitle": true
               }
             }
           },
           "position": {
-            "x": 6,
+            "x": 7,
             "y": 6,
-            "width": 6,
+            "width": 5,
             "height": 8
           }
         }
@@ -1662,7 +1924,7 @@
       "layout": [
         {
           "widget": {
-            "name": "filter-24",
+            "name": "filter-25",
             "queries": [
               {
                 "name": "f_ds_sales_week_start",
@@ -1807,7 +2069,7 @@
         },
         {
           "widget": {
-            "name": "filter-25",
+            "name": "filter-26",
             "queries": [
               {
                 "name": "f_ds_sales_restaurant",
@@ -1980,35 +2242,36 @@
   "uiSettings": {
     "theme": {
       "canvasBackgroundColor": {
-        "light": "#F3EEE8",
-        "dark": "#1F1A17"
+        "light": "#EEF2F8",
+        "dark": "#121826"
       },
       "widgetBackgroundColor": {
         "light": "#FFFFFF",
-        "dark": "#2A2421"
+        "dark": "#1B2233"
       },
       "widgetBorderColor": {
         "light": "#FFFFFF",
-        "dark": "#2A2421"
+        "dark": "#1B2233"
       },
       "fontColor": {
-        "light": "#2E2724",
-        "dark": "#EFE8E1"
+        "light": "#1C2440",
+        "dark": "#E6EBF5"
       },
       "selectionColor": {
-        "light": "#B23A2E",
-        "dark": "#E8715F"
+        "light": "#3B4FA0",
+        "dark": "#7CD3E4"
       },
       "visualizationColors": [
-        "#4F5B66",
-        "#B23A2E",
-        "#C2873B",
-        "#8C9A7E",
-        "#9C6B4E",
-        "#6E7F8D",
-        "#B5AAA0"
+        "#3B4FA0",
+        "#27B0C8",
+        "#7B6FC0",
+        "#1F6F8B",
+        "#8DD3E0",
+        "#5C6B7A",
+        "#B9C3CF"
       ],
-      "widgetHeaderAlignment": "LEFT"
+      "widgetHeaderAlignment": "LEFT",
+      "widgetCornerRadius": 10
     }
   }
 }

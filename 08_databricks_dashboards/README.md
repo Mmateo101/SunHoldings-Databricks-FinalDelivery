@@ -18,6 +18,10 @@ dashboards**, so they run inside the workspace on the live tables:
 - **Data:** every dataset is one read-only `SELECT` in [`datasets.py`](datasets.py) on `applebees_semantic` (`semantic`, `silver`, `gold`,
   final tables `gold.employee_risk_week` / `gold.manager_risk_week`) and `workspace.stark_final.ai_expedients`. People and restaurants
   are anonymized in the SQL with the same rule as `shared/build_data.py` and the Power BI model (E-0001, M-001, Restaurant 001).
+- **Look:** Sun Holdings colours (blue → teal from the logo; red / amber only for P1, P2 and what is out of line), a header on every
+  page with the title, a one-line explanation and the Sun Holdings logo, KPIs first, then sections. Trend charts show only complete
+  weeks (the first and last weeks of the data have 2 days and 1 day). The logo is not in the repo: `deploy.py --logo <image>` embeds it
+  (WebP/PNG under ~40 KB, the widget limit); without it the header shows the name in text.
 - **Checked:** all 22 datasets run on the warehouse; the week of Aug 13 gives 21 P1, 116 P2, 53 employees above 50 % and 1 unusual
   manager, the same numbers as the presentation.
 
@@ -29,7 +33,7 @@ Either way, the catalog is `applebees_semantic` and the default schema `gold`.
 
 ```powershell
 pip install databricks-sdk
-python deploy.py --warehouse <sql-warehouse-id> --profile DEFAULT
+python deploy.py --warehouse <sql-warehouse-id> --profile DEFAULT --logo <sun-holdings-logo.webp>
 ```
 
 **By hand:** Dashboards → Create → Import dashboard from file → pick a `.lvdash.json`, then set the warehouse and, in each dataset, the

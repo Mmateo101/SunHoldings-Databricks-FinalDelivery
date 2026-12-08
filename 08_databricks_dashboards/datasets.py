@@ -8,7 +8,9 @@ Weeks run Thursday to Wednesday (fraud_week_start)."""
 SALT = 'stack-overflow-final'
 STORES = ("stores AS (SELECT location_id, concat('Restaurant ', lpad(CAST(row_number() OVER (ORDER BY location_id) AS STRING), 3, '0')) AS restaurant "
           "FROM semantic.dim_location WHERE has_activity)")
-WEEKS = "weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date)"
+WEEKS = ("weeks AS (SELECT business_date, fraud_week_start AS week_start FROM semantic.dim_date "
+         "WHERE fraud_week_start IN (SELECT d.fraud_week_start FROM semantic.fct_check f JOIN semantic.dim_date d USING (business_date) "
+         "GROUP BY 1 HAVING count(DISTINCT f.business_date) = 7))")   # complete weeks only (the first and last weeks are partial)
 EMPS = (f"emps AS (SELECT employee_id, concat('E-', lpad(CAST(row_number() OVER (ORDER BY sha2(concat('{SALT}', CAST(employee_id AS STRING)), 256)) AS STRING), 4, '0')) AS employee "
         "FROM (SELECT DISTINCT employee_id FROM gold.employee_risk_week))")
 MGRS = (f"mgrs AS (SELECT manager_id, concat('M-', lpad(CAST(row_number() OVER (ORDER BY grp, sha2(concat('{SALT}', CAST(manager_id AS STRING)), 256)) AS STRING), 3, '0')) AS manager FROM ("
